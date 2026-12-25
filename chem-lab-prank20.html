@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>實驗室搗蛋鬼</title>
+<meta name="claude:search" content="第一人稱 3D 化學實驗室沙盒遊戲：櫃子裡有 40 多種化學藥品，可以拿起、混合再倒出，製造火焰、強酸腐蝕、泡沫、毒氣與大爆炸，炸毀桌椅與櫃子，同時躲避會繞路巡邏的老師。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,"Noto Sans TC",sans-serif;color:#fff}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;pointer-events:none;font-size:14px;text-shadow:0 1px 3px #000;line-height:1.5}
+.bar{height:10px;background:#0007;border-radius:5px;overflow:hidden;margin:3px 0 8px;width:220px}
+.bar i{display:block;height:100%;width:0;background:#ff4040}
+#cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%;opacity:.8;pointer-events:none}
+#msg{position:fixed;left:0;right:0;bottom:20%;text-align:center;font-size:20px;text-shadow:0 2px 4px #000;pointer-events:none;padding:0 10px}
+#tip{position:fixed;left:0;right:0;top:56%;text-align:center;font-size:16px;text-shadow:0 2px 4px #000;pointer-events:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 24px;line-height:1.6;color:#222;font-family:'Comic Sans MS','Noto Sans TC',system-ui,sans-serif;background-color:#fffdf0;background-image:linear-gradient(#cfe3f5 1px,transparent 1px),linear-gradient(90deg,#cfe3f5 1px,transparent 1px);background-size:22px 22px;border:12px solid;border-image:repeating-linear-gradient(45deg,#f5c400 0 14px,#111 14px 28px) 12;box-shadow:0 0 0 100vmax #000b}
+#ov h1{margin:0 0 8px;font-size:34px}#ov{overflow:auto}#ov button{margin:6px;padding:10px 18px;font-size:17px;font-weight:bold;border:2px dashed #111;border-radius:6px;cursor:pointer;background:#ffe14d;color:#111;transform:rotate(-1.5deg);box-shadow:2px 3px 0 #0006}#ov button:hover{background:#fff;transform:rotate(1deg) scale(1.04)}#ov .big{border-left:16px solid #f5c400;display:block;width:min(320px,80vw);margin:8px auto;font-size:22px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:100%}#ov button.card{background:#fffbe0;font-size:14px;font-weight:normal;padding:12px}#ov h1{color:#c0392b}#mascot{position:fixed;left:10px;bottom:6px;width:150px;z-index:99999;cursor:pointer;animation:bob 2.2s ease-in-out infinite}#mbub{position:absolute;left:18px;bottom:100%;margin-bottom:10px;width:230px;background:#fff;color:#222;border:3px solid #111;border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:3px 3px 0 #0006;transition:opacity .3s}#mbub:after{content:'';position:absolute;left:34px;top:100%;border:10px solid transparent;border-top-color:#111}.wv{transform-origin:18px 112px;animation:wv 1s ease-in-out infinite alternate}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes wv{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}@media(max-width:1000px){#mascot{width:100px}#mbub{width:170px;font-size:12px}}#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,0,0,.6);opacity:0}#hot{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}.slot{width:58px;height:58px;border:3px solid #111;background:#fffdf0dd;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:#111}.slot small{position:absolute;bottom:-18px;font-size:11px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000}.liq{width:26px;height:34px;border-radius:4px 4px 12px 12px;border:2px solid #111;animation:sw 1.2s infinite}@keyframes sw{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}#cmb{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));text-align:right;font-weight:bold;text-shadow:0 1px 3px #000;pointer-events:none}#cast{position:fixed;left:0;right:0;top:16%;text-align:center;font-size:26px;font-weight:bold;color:#ffe14d;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .4s;pointer-events:none;padding:6px;background:repeating-linear-gradient(45deg,#f5c40055 0 14px,#11111155 14px 28px)}.fl{position:fixed;pointer-events:none;font-weight:900;font-size:24px;color:#ffe14d;-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #c0392b;transform:translate(-50%,-50%) rotate(-6deg);white-space:nowrap}#news{position:fixed;left:0;right:0;bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));background:#000a;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none}
+</style></head><body>
+<div id="hud"><span id="hand" style="display:none"></span>
+<div style="display:flex;align-items:center;gap:8px"><span id="face" style="font-size:38px;line-height:1">🙂</span><div class="bar" style="width:170px;margin:0"><i id="b2"></i></div></div>
+<div id="ts"></div><div id="st" style="opacity:.85"></div><div id="ms" style="font-size:13px;margin-top:4px;line-height:1.5"></div></div>
+<div id="cross"></div><div id="news"></div><div id="hot"></div><div id="vig"></div><div id="mascot"><div id="mbub"></div><svg viewBox="0 0 160 215" width="100%"><g class="wv"><rect x="6" y="64" width="24" height="52" rx="4" fill="#eceeea" stroke="#c9cfc9" stroke-width="2" transform="rotate(-25 18 112)"/></g><path d="M56 40 Q50 8 28 12" stroke="#7a4a1e" stroke-width="4" fill="none"/><path d="M104 40 Q110 8 132 12" stroke="#7a4a1e" stroke-width="4" fill="none"/><g fill="#2e9e3e"><ellipse cx="24" cy="10" rx="14" ry="4" transform="rotate(-20 24 10)"/><ellipse cx="22" cy="14" rx="12" ry="4" transform="rotate(40 22 14)"/><ellipse cx="136" cy="10" rx="14" ry="4" transform="rotate(20 136 10)"/><ellipse cx="138" cy="14" rx="12" ry="4" transform="rotate(-40 138 14)"/></g><ellipse cx="80" cy="62" rx="42" ry="40" fill="#f4f6f4" stroke="#cfd6cf" stroke-width="3"/><rect x="58" y="42" width="44" height="44" rx="12" fill="#e8b98a"/><path d="M63 54 L76 52 M85 52 L98 54" stroke="#222" stroke-width="2.5"/><ellipse cx="70" cy="61" rx="4" ry="3" fill="#222"/><ellipse cx="92" cy="61" rx="4" ry="3" fill="#222"/><path d="M68 75 Q82 81 96 70" stroke="#222" stroke-width="2.5" fill="none"/><path d="M34 106 Q80 88 126 106 L130 122 Q80 136 30 122 Z" fill="#f4f6f4" stroke="#cfd6cf" stroke-width="2"/><path d="M32 112 Q80 100 128 112 Q146 172 114 198 Q80 210 46 198 Q14 172 32 112Z" fill="#7b4a22"/><g fill="#5a3213"><circle cx="50" cy="150" r="2"/><circle cx="70" cy="180" r="2"/><circle cx="100" cy="160" r="2"/><circle cx="112" cy="185" r="2"/><circle cx="58" cy="128" r="2"/></g><g fill="#2e9e3e"><ellipse cx="58" cy="150" rx="16" ry="5" transform="rotate(-30 58 150)"/><ellipse cx="102" cy="146" rx="16" ry="5" transform="rotate(30 102 146)"/><ellipse cx="80" cy="140" rx="14" ry="5"/></g><rect x="128" y="112" width="22" height="50" rx="4" fill="#eceeea" stroke="#c9cfc9" stroke-width="2"/><rect x="128" y="130" width="22" height="5" fill="#222"/><rect x="128" y="142" width="22" height="5" fill="#222"/><rect x="50" y="196" width="26" height="16" rx="3" fill="#222"/><rect x="84" y="196" width="26" height="16" rx="3" fill="#222"/></svg></div><div id="cmb"></div><div id="cast"></div><div id="tip"></div><div id="msg"></div><div id="flash"></div><div id="alm" style="position:fixed;inset:0;background:#f33;opacity:0;pointer-events:none;mix-blend-mode:multiply"></div>
+<div id="ov"><h1>🧪 實驗室搗蛋鬼</h1><div style="font-size:14px">四個按鍵就夠：<b>左鍵</b> 互動／倒藥／長按修理　<b>右鍵</b> 投擲　<b>E</b> 偷雞摸狗　<b>F</b> 長按滅火・輕按丟藥<br>（準心對準東西時才會顯示提示）</div><div id="badge" style="position:absolute;right:8px;top:6px;font-size:12px;background:#ffe14d;border:2px dashed #111;padding:2px 8px;transform:rotate(3deg)"></div><div id="prog" style="margin:6px;font-size:13px"></div><div id="menu"><button class="big" id="b_start">🧪 開始搗蛋</button><button class="big" id="b_codex">📖 化學圖鑑</button><button class="big" id="b_how">❓ 玩法說明</button><button class="big" id="shopbtn">🧬 天賦樹</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),V=THREE.Vector3,pick=a=>a[Math.random()*a.length|0];
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xdfeef5);S.fog=new THREE.Fog(0xdfeef5,14,40);
+const C=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,70);C.position.set(0,1.6,8.5);C.rotation.order='YXZ';
+const HL=new THREE.HemisphereLight(0xffffff,0x9aa8b4,1.05);S.add(HL);const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(5,10,3);S.add(dl);const boomL=new THREE.PointLight(0xffa040,0,22);S.add(boomL);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x,y,z,p=S,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||M(c));m.position.set(x,y,z);p.add(m);return m}
+function cyl(rt,rb,h,c,x,y,z,p=S,op){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),op?new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:op}):M(c));m.position.set(x,y,z);p.add(m);return m}
+function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t}
+const tile=(a,b)=>c=>{c.fillStyle=a;c.fillRect(0,0,128,128);c.fillStyle=b;c.fillRect(0,0,64,64);c.fillRect(64,64,64,64);c.strokeStyle='#aab';c.strokeRect(0,0,128,128)};
+const floor=box(20,.2,20,0,0,-.1,0,S,new THREE.MeshLambertMaterial({map:tex(128,128,tile('#dfe3e6','#cdd4da'),10,10)}));
+const wm=new THREE.MeshLambertMaterial({map:tex(64,64,c=>{c.fillStyle='#fff';c.fillRect(0,0,64,64);c.strokeStyle='#bcd';c.strokeRect(0,0,64,64)},20,3)});
+[[20,4,.3,0,2,-10],[20,4,.3,0,2,10],[.3,4,20,-10,2,0],[.3,4,20,10,2,0]].forEach(a=>box(a[0],a[1],a[2],0xdcefe9,a[3],a[4],a[5]));
+box(19.7,1.3,.06,0,0,.65,-9.82,S,wm);box(19.7,1.3,.06,0,0,.65,9.82,S,wm);box(.06,1.3,19.7,0,-9.82,.65,0,S,wm);box(.06,1.3,19.7,0,9.82,.65,0,S,wm);
+box(20,.2,20,0xf2f2f2,0,4.15,0);
+const LM=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)box(1.8,.05,.7,0,i*6,4.02,j*6,S,LM);
+const glass=[];
+// windows (west), door (south)
+[-5,0,5].forEach(z=>{box(.08,1.6,2.5,0xffffff,-9.8,2.8,z);glass.push(box(.06,1.4,2.3,0,-9.78,2.8,z,S,new THREE.MeshBasicMaterial({color:0x9fd8ff})));box(.08,1.4,.06,0xffffff,-9.76,2.8,z)});
+box(1.9,2.8,.12,0xffffff,0,1.4,9.8);box(1.6,2.6,.1,0x8a5a32,0,1.3,9.74);box(.5,.7,.05,0,0,1.8,9.69,S,new THREE.MeshBasicMaterial({color:0x9fd8ff}));box(.9,.25,.05,0,0,3.1,9.76,S,new THREE.MeshBasicMaterial({color:0x20c060}));
+const plane=(w,h,t,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m};
+const WB=plane(4,1.8,tex(512,230,c=>{c.fillStyle='#f8f8f8';c.fillRect(0,0,512,230);c.strokeStyle='#888';c.lineWidth=8;c.strokeRect(0,0,512,230);c.fillStyle='#1a4a9a';c.font='bold 34px sans-serif';c.fillText('今日實驗：酸鹼中和',40,70);c.fillStyle='#d02020';c.fillText('⚠ 請勿亂搞！戴好護目鏡',40,130);c.fillStyle='#333';c.font='24px sans-serif';c.fillText('NaOH + HCl → NaCl + H2O',40,190)}),5,2,9.76,Math.PI);
+{const SY='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const cat=n=>[3,11,19,37,55,87].includes(n)?'#ff8a80':[4,12,20,38,56,88].includes(n)?'#ffb74d':[2,10,18,36,54,86,118].includes(n)?'#ce93d8':[9,17,35,53,85,117].includes(n)?'#81c784':[1,6,7,8,15,16,34].includes(n)?'#4dd0e1':(n>=57&&n<=71)||(n>=89&&n<=103)?'#f48fb1':[5,14,32,33,51,52].includes(n)?'#c0ca33':(n>=21&&n<=30)||(n>=39&&n<=48)||(n>=72&&n<=80)||(n>=104&&n<=112)?'#90caf9':'#e6ee9c';
+const ps_=n=>n==1?[1,1]:n==2?[18,1]:n<=4?[n-2,2]:n<=10?[n+8,2]:n<=12?[n-10,3]:n<=18?[n,3]:n<=36?[n-18,4]:n<=54?[n-36,5]:n<=56?[n-54,6]:n<=71?[n-54,8]:n<=86?[n-68,6]:n<=88?[n-86,7]:n<=103?[n-86,9]:[n-100,7];
+plane(5.6,3.4,tex(1100,680,c=>{c.fillStyle='#fdfdfd';c.fillRect(0,0,1100,680);c.fillStyle='#111';c.font='bold 40px sans-serif';c.textAlign='left';c.fillText('元素週期表  Periodic Table',24,48);
+SY.forEach((sy,i)=>{const n=i+1,[col,row]=ps_(n),x=20+(col-1)*59,y=70+(row-1)*60+(row>7?20:0);c.fillStyle=cat(n);c.fillRect(x,y,57,55);c.strokeStyle='#555';c.strokeRect(x,y,57,55);
+c.fillStyle='#222';c.textAlign='left';c.font='13px sans-serif';c.fillText(n,x+3,y+14);c.textAlign='center';c.font='bold 28px sans-serif';c.fillText(sy,x+28,y+42)})}),-5,2.3,9.76,Math.PI)}
+const C0=[['王水',0xe8b400,'acid',8],['鈉金屬',0xff3b30,'fire',5],['硝化甘油',0xffc0a0,'boom',9],['氫氟酸',0x9fffb0,'acid',9],
+['鉀金屬',0xff5a4a,'fire',6],['白磷',0xf0e6a0,'fire',6],['酒精',0xbfe8ff,'fire',3],['乙醚',0xd8f0ff,'fire',4],['汽油',0xc8a030,'fire',5],['鋰金屬',0xff8a80,'fire',4],
+['鎂粉',0xff9f0a,'spark',4],['鋁熱劑',0xff7a30,'spark',7],['鍶鹽焰色劑',0xff2060,'spark',2],['銅鹽煙火粉',0x20e0b0,'spark',3],
+['液態氮',0x30b0ff,'ice',4],['液態氧',0x70c8ff,'ice',3],['碘化鉀',0xf2f2f2,'conf',1],['乾冰',0xeeeeee,'fog',2],
+['雙氧水',0x30d158,'foam',3],['小蘇打',0xffffff,'foam',1],['膠水',0xfff8e0,'foam',1],['洗碗精',0x80ffd0,'foam',2],['酵母溶液',0xe0c080,'foam',3],
+['硫磺粉',0xffd60a,'gas',2],['氯氣',0xc8ff50,'gas',5],['氨水',0xd0e0ff,'gas',3],['硫化氫',0xd8d060,'gas',3],['溴水',0xb04020,'gas',3],['硼砂',0xffffff,'conf',1],['笑氣',0xffc0ff,'gas',2],
+['亮粉混劑',0xff6ec7,'conf',1],['色素',0x30c0ff,'conf',1],['彩紙粉',0xffa0ff,'conf',1],
+['過錳酸鉀',0xaf52de,'boom',5],['硝酸銨',0xf0f0f0,'boom',6],['氯酸鉀',0xe0e0ff,'boom',6],['氫氣',0xaaccff,'boom',5],['乙炔',0xffe0a0,'boom',6],['疊氮化鈉',0xd0d0d0,'boom',7],
+['濃硫酸',0xffe27a,'acid',7],['濃鹽酸',0xc0ffc0,'acid',5],['濃硝酸',0xffb060,'acid',6],['氫氧化鈉',0xffffff,'acid',5],['氟銻酸',0x90ff00,'acid',10],['銫金屬',0xffd9a0,'fire',8],['三氯化氮',0xffee77,'boom',8],['熔融鐵水',0xff6020,'fire',7],['液態氦',0xb0f0ff,'ice',5]];
+const TAGC={fire:0xff5a30,spark:0xff5a30,boom:0xff5a30,acid:0x7aff30,gas:0x40d0ff,ice:0x40d0ff,fog:0x40d0ff,foam:0x40d0ff,conf:0x40d0ff};function TAGN(c){return c[2]==='item'?'🎒道具':c[2]==='gold'?'✨禁忌':c[2]==='bh'?'🕳黑洞':['fire','spark','boom'].includes(c[2])?'🔥火系':c[2]==='acid'?'☣️酸系':'❄️氣冰系'}
+const TYN={acid:'腐蝕',fire:'易燃',boom:'爆炸',spark:'火花',ice:'極冷',fog:'霧',foam:'泡沫',gas:'毒氣',conf:'派對'};
+const props=[],bodies=[],targets=[floor],benchProps=[];
+function prop(mesh,x,z,hw,hd,col,solid=true,y=1,perm=false){const o={mesh,x,z,hw,hd,col,solid,y,alive:true,burn:0,perm};props.push(o);return o}
+// benches
+function equip(g,bi){const b=(x,z,c)=>cyl(.09,.09,.2,c,x,1.0,z,g,.55),f=(x,z,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.03,.11,.22,12),new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:.6}));m.position.set(x,1.01,z);g.add(m)};
+b(-1.4,-.5,0x66ccff);f(-.8,-.45,0xff8844);b(1.0,-.5,0x88ff88);f(1.45,-.45,0xc080ff);
+box(.3,.04,.1,0x8a6a4a,0,.92,-.5,g);for(let i=0;i<5;i++)cyl(.015,.015,.16,[0xff6060,0x60c0ff,0xffd060][i%3],-.1+i*.05,1.02,-.5,g);
+cyl(.03,.04,.12,0x333333,.6,.96,-.5,g);cyl(0,.03,.08,0xff9a30,.6,1.06,-.5,g);
+if(bi%2){box(.16,.03,.2,0x222222,-.3,.92,-.5,g);box(.04,.3,.04,0x222222,-.3,1.05,-.55,g);cyl(.03,.03,.2,0x444444,-.3,1.12,-.46,g)}}
+[[-4.5,-4],[4.5,-4],[-4.5,1],[4.5,1],[-4.5,6],[4.5,6]].forEach(([x,z],bi)=>{const g=new THREE.Group();g.position.set(x,0,z);S.add(g);
+targets.push(box(3.9,.82,1.5,0xe9e4d8,0,.41,0,g),box(4.2,.08,1.7,0x1f2428,0,.86,0,g));
+[-1.3,0,1.3].forEach(dx=>box(.02,.7,.02,0x777777,dx,.41,.76,g));
+[-1.9,1.9].forEach(dx=>box(.06,.7,.06,0x9aa0a6,dx,1.25,0,g));box(3.9,.04,.4,0xd9d9d9,0,1.6,0,g);
+for(let i=0;i<5;i++)box(.1,.18,.1,[0xff6060,0x60c0ff,0x60e080,0xffd060,0xc080ff][i],-1.5+i*.75,1.71,0,g);
+cyl(.02,.02,.25,0xaaaaaa,.2,1.0,-.55,g);box(.04,.04,.15,0xaaaaaa,.2,1.12,-.48,g);equip(g,bi);
+benchProps.push(prop(g,x,z,2.1,.9,0xe9e4d8,true,.9));
+[-1.4,1.4].forEach(dx=>{const s=new THREE.Group();s.position.set(x+dx,0,z+1.35);S.add(s);cyl(.3,.3,.08,0x335577,0,.55,0,s);cyl(.04,.04,.55,0x888888,0,.27,0,s);targets.push(s.children[0]);prop(s,x+dx,z+1.35,.3,.3,0x335577,true,.3)})});
+// cabinets (indestructible)
+let slot=0;
+[-6,-2,2,6].forEach(x=>{const g=new THREE.Group();g.position.set(x,0,-9.45);S.add(g);
+box(3.6,2.6,.1,0xb08850,0,1.3,-.35,g);box(.1,2.6,.8,0xb08850,-1.75,1.3,0,g);box(.1,2.6,.8,0xb08850,1.75,1.3,0,g);box(3.6,.1,.8,0xb08850,0,2.6,0,g);box(3.6,.1,.8,0xb08850,0,.05,0,g);
+for(let r=0;r<3;r++){box(3.6,.06,.8,0xc9a468,0,.3+r*.8,0,g);
+for(let c=0;c<4;c++){const k=slot++%C0.length;const bm=cyl(.12,.14,.3+(k%3)*.04,C0[k][1],-1.2+c*.8,.33+r*.8,0,g);bm.userData.i=k;bodies.push(bm);box(.12,.1,.12,TAGC[C0[k][2]],-1.2+c*.8,.54+r*.8,0,g)}}
+prop(g,x,-9.45,1.8,.45,0xb08850,true,1.3,true)});
+// west sink counter
+{const g=new THREE.Group();g.position.set(-9.4,0,0);S.add(g);box(.9,.9,14,0xe9e4d8,0,.45,0,g);box(1,.06,14.2,0x1f2428,0,.93,0,g);
+[-4,0,4].forEach(z=>{box(.5,.04,.6,0x9aa0a6,0,.96,z,g);cyl(.02,.02,.35,0xcccccc,-.35,1.15,z,g);box(.04,.04,.2,0xcccccc,-.25,1.3,z,g)});prop(g,-9.4,0,.5,7.1,0xe9e4d8,true,.9,true)}
+// fume hoods east
+[-6,0,6].forEach(z=>{const g=new THREE.Group();g.position.set(9.2,0,z);S.add(g);box(1,.9,2.2,0xd8dcdf,0,.45,0,g);box(1,.1,2.2,0x333333,0,.95,0,g);box(.1,2.2,2.2,0xd8dcdf,.45,2,0,g);box(1,.2,2.2,0xd8dcdf,0,3.2,0,g);
+box(.04,1.5,2,0x99ccee,-.45,1.9,0,g).material=new THREE.MeshLambertMaterial({color:0x99ccee,transparent:true,opacity:.3});box(.1,.1,2.2,0x555555,-.45,1.15,0,g);prop(g,9.2,z,.6,1.1,0xd8dcdf,true,1,true)});
+// safety gear
+cyl(.04,.04,2.6,0xffcc00,8.9,1.3,8.8);cyl(.25,.25,.1,0xffcc00,8.9,2.6,8.8);box(.05,.4,.05,0xcccccc,8.9,2.1,8.8);prop(S.children[S.children.length-1],8.9,8.8,.3,.3,0xffcc00,true,1,true);
+cyl(.12,.12,.5,0xdd2222,-3,.35,9.6);cyl(.04,.04,.15,0x222222,-3,.65,9.6);prop(S.children[S.children.length-2],-3,9.6,.2,.2,0xdd2222,true,1,true);
+[[-8.7,-8.4],[8.7,-8.4],[-8.7,8.3],[4.8,8.9]].forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,0,z);S.add(g);const b=cyl(.32,.32,.9,0xffcc00,0,.45,0,g);cyl(.33,.33,.1,0xdd2222,0,.45,0,g);cyl(.33,.33,.06,0x444444,0,.9,0,g);box(.22,.22,.02,0x111111,0,.45,.33,g);targets.push(b);const o=prop(g,x,z,.35,.35,0xffcc00,true,.5);o.barrel=true});
+[[-3,-3],[3,-3],[-3,3],[3,3],[-3,0],[3,0],[0,-3],[0,3]].forEach(([x,z])=>{cyl(.05,.05,.1,0xdd2222,x,3.98,z);cyl(.02,.02,.2,0x999999,x,4.1,z)});
+{const g=new THREE.Group();g.position.set(2.5,0,9.5);S.add(g);cyl(.22,.18,.6,0x4a6a8a,0,.3,0,g);cyl(.23,.23,.04,0x2a3a4a,0,.6,0,g);prop(g,2.5,9.5,.25,.25,0x4a6a8a,true,.3)}
+[[-4.5,-4],[4.5,-4],[-4.5,1],[4.5,1],[-4.5,6],[4.5,6]].forEach(([x,z],i)=>{const g=new THREE.Group(),bx=x+(x>0?2.6:-2.6);g.position.set(bx,0,z+.3);S.add(g);const c=[0xe03131,0x1971c2,0x2f9e44,0xf08c00,0x9c36b5,0x0c8599][i];box(.35,.45,.2,c,0,.23,0,g);box(.25,.2,.06,0x333333,0,.2,.12,g);prop(g,bx,z+.3,.2,.15,c,false,.3)});
+const clk=[];{const g=new THREE.Group();g.position.set(0,3.4,-9.76);S.add(g);cyl(.5,.5,.06,0xffffff,0,0,0,g).rotation.x=Math.PI/2;cyl(.54,.54,.04,0x222222,0,0,-.02,g).rotation.x=Math.PI/2;
+for(let i=0;i<12;i++){const t=new THREE.Group();t.rotation.z=-i*Math.PI/6;box(.03,i%3?.06:.1,.02,0x222222,0,.4,.04,t);g.add(t)}
+const hand=(w,l,c)=>{const q=new THREE.Group();box(w,l,.02,c,0,l/2,.05,q);g.add(q);return q};clk.push(hand(.04,.28,0x222222),hand(.025,.4,0x222222),hand(.01,.42,0xcc2222))}
+{const g=new THREE.Group(),bn=0xf0ead6;g.position.set(9.35,0,-3);S.add(g);box(.5,.04,.5,0x555555,0,.02,0,g);cyl(.02,.02,1.7,0x888888,0,.9,0,g);
+const sk=new THREE.Mesh(new THREE.SphereGeometry(.13,10,10),M(bn));sk.position.y=1.75;g.add(sk);box(.1,.07,.1,bn,0,1.62,.03,g);cyl(.03,.03,.7,bn,0,1.15,0,g);
+for(let i=0;i<4;i++)box(.3-i*.03,.03,.14,bn,0,1.4-i*.1,0,g);box(.28,.1,.14,bn,0,.8,0,g);[-.07,.07].forEach(x=>cyl(.025,.025,.7,bn,x,.4,0,g));[-.2,.2].forEach(x=>cyl(.02,.02,.6,bn,x,1.2,0,g));prop(g,9.35,-3,.3,.3,bn,true,1,true)}
+box(.08,.35,.45,0xffffff,9.78,1.7,3);box(.1,.25,.07,0xdd2222,9.73,1.7,3);box(.1,.07,.25,0xdd2222,9.73,1.7,3);box(.35,.1,.5,0x30a050,9.6,1.0,4.3);cyl(.02,.02,.4,0xcccccc,9.75,.8,4.3);
+[7.6,8.4,9.1].forEach(z=>{box(.08,.9,.45,0xffffff,-9.78,1.7,z);box(.06,.06,.5,0x888888,-9.8,2.2,z)});
+// teacher
+const tg=new THREE.Group();
+[[new THREE.CylinderGeometry(.3,.38,1.2,12),0xffffff,.9],[new THREE.SphereGeometry(.22,12,12),0xf2c9a0,1.7],[new THREE.CylinderGeometry(.22,.22,.6,10),0x333a55,.3]].forEach(([g,c,y])=>{const m=new THREE.Mesh(g,M(c));m.position.y=y;tg.add(m)});
+box(.3,.06,.05,0x222222,0,1.76,.19,tg);box(.1,.1,.1,0xe0a080,0,1.7,.24,tg);tg.position.set(0,0,-6);S.add(tg);
+function bubble(parent,y){const c=document.createElement('canvas');c.width=256;c.height=64;const t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(1.6,.4,1);sp.position.y=y;sp.visible=false;parent.add(sp);return{c,t,sp,e:0}}
+function talk(b,txt,dur=2){const x=b.c.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='rgba(255,255,255,.94)';x.fillRect(4,6,248,50);x.fillStyle='#222';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,32);b.t.needsUpdate=true;b.sp.visible=true;b.e=now+dur}
+const tb=bubble(tg,2.3);
+// pathfinding
+const G=40,CS=.5;let grid=new Uint8Array(G*G),dirty=true;
+const ci=x=>Math.max(0,Math.min(G-1,Math.floor((x+10)/CS))),cc=i=>-10+(i+.5)*CS;
+function rebuild(){grid.fill(0);props.forEach(o=>{if(!o.alive||!o.solid)return;for(let i=ci(o.x-o.hw-.5);i<=ci(o.x+o.hw+.5);i++)for(let j=ci(o.z-o.hd-.5);j<=ci(o.z+o.hd+.5);j++)grid[j*G+i]=1});
+for(let i=0;i<G;i++){grid[i]=grid[(G-1)*G+i]=grid[i*G]=grid[i*G+G-1]=1}dirty=false}
+function astar(sx,sz,gx,gz){if(dirty)rebuild();const near=k0=>{let best=k0,bd=1e9;for(let k=0;k<G*G;k++)if(!grid[k]){const d=Math.hypot(k%G-k0%G,(k/G|0)-(k0/G|0));if(d<bd){bd=d;best=k}}return best};
+let s=ci(sx)+ci(sz)*G,g=ci(gx)+ci(gz)*G;if(grid[s])s=near(s);if(grid[g])g=near(g);
+const gs=new Float32Array(G*G).fill(1e9),fr=new Int16Array(G*G).fill(-1),cl=new Uint8Array(G*G),hp=[];
+const h=k=>{const dx=Math.abs(k%G-g%G),dz=Math.abs((k/G|0)-(g/G|0));return Math.max(dx,dz)+.414*Math.min(dx,dz)};
+const hpush=(f,n)=>{hp.push([f,n]);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hp[q][0]<=hp[i][0])break;[hp[q],hp[i]]=[hp[i],hp[q]];i=q}};
+const hpop=()=>{const t=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return t[1]};
+gs[s]=0;hpush(h(s),s);
+while(hp.length){const c=hpop();if(cl[c])continue;if(c===g)break;cl[c]=1;const cx=c%G,cz=c/G|0;
+for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=G||nz>=G)continue;const n=nz*G+nx;
+if(grid[n]||cl[n]||(dx&&dz&&(grid[cz*G+nx]||grid[nz*G+cx])))continue;const ng=gs[c]+(dx&&dz?1.414:1);if(ng<gs[n]){gs[n]=ng;fr[n]=c;hpush(ng+h(n),n)}}}
+const p=[];let k=g;while(k!==s&&k>=0){p.push([cc(k%G),cc(k/G|0)]);k=fr[k]}return p.reverse()}
+function push(pos,pad){props.forEach(o=>{if(!o.alive||!o.solid)return;const dx=pos.x-o.x,dz=pos.z-o.z,ox=o.hw+pad-Math.abs(dx),oz=o.hd+pad-Math.abs(dz);
+if(ox>0&&oz>0){if(ox<oz)pos.x+=Math.sign(dx||1)*ox;else pos.z+=Math.sign(dz||1)*oz}});pos.x=Math.max(-9.3,Math.min(9.3,pos.x));pos.z=Math.max(-9.3,Math.min(9.3,pos.z))}
+const wp=[[0,-6.5],[7.3,-1.5],[7.3,4],[0,8],[-7.3,4],[-7.3,-1.5]];let wi=0,yaw=0,path=[],wait=1,luring=false,needNext=true,stun=0,tgtT=0,tbCool=0;
+// particles
+const sg=new THREE.SphereGeometry(1,6,6),mats={},ps=[],em=[],stains=[],rings=[];
+const pm=c=>mats[c]||(mats[c]=new THREE.MeshBasicMaterial({color:c}));
+function P(pos,col,v,s,life,gr,gw){if(ps.length>800){S.remove(ps.shift().m)}const m=new THREE.Mesh(sg,pm(col));m.position.copy(pos);m.scale.setScalar(s);S.add(m);ps.push({m,v,life,l0:life,gr,gw,s})}
+function burst(pos,cols,n,sp,up,size,life,gr,gw){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.random()*sp;P(pos.clone(),cols[i%cols.length],new V(Math.cos(a)*r,up*(.4+Math.random()),Math.sin(a)*r),size*(.5+Math.random()),life*(.6+Math.random()*.6),gr,gw||0)}}
+let shake=0,now=0,susp=0,messes=[],hand=[],state='ready',locked=false,aim=-1;
+const students=[];let alarm=0,abeep=0,extCool=0,AC,dmg=0,caught=0,slow=0,lightsOn=true;const pj=[],dis=new Set();
+let mode='mission',lvl=1,daily=-1,timeLeft=180,chaos=0,framed=0,maxSusp=0,lastSeen=-99,rage=false,ended=false,wetT=0,fireMul=1,tSpeed=1.6,tRange=13,suspMul=1,snM=1,slippery=false,vx=0,vz=0,newsCool=0,repCool=0,prCalled=false,missions=[],tCd=0,evacCool=0,chk=0,msCache='';
+const stats={tox:0,fire:0,blast:0,ext:0,rep:0,flee:0,slip:0,barrels:0,tStun:0,steamHid:0,smokeBoom:0,tear:0,gasBoom:0,win:0,strike:0,elephant:0,flash:0,slime:0,cartBoom:0,principalHit:0,genBlock:0,board:0,laugh:0,fart:0,tShock:0,cupRocket:0,hole:0,stink:0,cupSleep:0,iceFreeze:0},slips=[],smokes=[],leaks=[],DN=['全程黑燈','地板濕滑','老師加速 +50%','只能使用液體藥品'];
+let allDis=new Set();try{allDis=new Set(JSON.parse(localStorage.getItem('lab_dis')||'[]'))}catch(e){}
+const SOLID=new Set(['鈉金屬','鉀金屬','鋰金屬','銫金屬','白磷','鎂粉','鋁熱劑','硫磺粉','鍶鹽焰色劑','銅鹽煙火粉','乾冰','小蘇打','亮粉混劑','螢光劑','彩紙粉','過錳酸鉀','硝酸銨','氯酸鉀','疊氮化鈉','氫氧化鈉','冷敷劑']);
+const MP=[['引爆 3 個黃色廢液桶',()=>stats.barrels>=3],['老師沒看到你時引發一次蒸氣爆炸（火＋冰）',()=>stats.steamHid>0],['嚇得同學逃跑 10 次',()=>stats.flee>=10],['毀損 12 件東西',()=>dmg>=12],['發現 4 種不同的反應',()=>dis.size>=4],['讓老師昏倒一次',()=>stats.tStun>0],['嫁禍成功一次（R 偷偷下藥）',()=>framed>0],['躲在煙霧裡引發一次爆炸',()=>stats.smokeBoom>0],['製造一次催淚瓦斯（兩種毒氣）',()=>stats.tear>0],['讓老師滑倒（兩種泡沫）',()=>stats.slip>0],['製造一次瓦斯外洩爆炸（X）',()=>stats.gasBoom>0],['震碎一扇窗戶',()=>stats.win>0],['引發 4 次火災',()=>stats.fire>=4]];
+const addChaos=v=>{chaos+=Math.round(v*(alarm>0?1.5:1)*(finalOn?2:1)*comboMult()*(now<bellT?1.5:1)*(now<goldT?3:1)*(spk==='inspect'&&npcPour?3:1)*(TAL.greed?1.25:1))};
+function news(t,force){if(!force&&now<newsCool)return;newsCool=now+5;const e=$('news');e.textContent='📰 快訊：'+t;e.style.opacity=1;clearTimeout(news.h);news.h=setTimeout(()=>e.style.opacity=0,6500)}
+const pr=new THREE.Group();cyl(.28,.34,1.2,0x23262e,0,.9,0,pr);cyl(.2,.2,.6,0x23262e,0,.3,0,pr);const prh=new THREE.Mesh(new THREE.SphereGeometry(.2,12,12),M(0xf2c9a0));prh.position.y=1.7;pr.add(prh);box(.4,.12,.4,0xdddddd,0,1.88,0,pr);box(.08,.5,.02,0xcc2222,0,1.1,.3,pr);pr.visible=false;pr.position.set(0,0,9.3);S.add(pr);
+const prb=bubble(pr,2.4),prS={on:false,path:[],wait:0,stun:0,phase:0,cd:0};
+function summonPrincipal(insp){if(prS.on)return;prS.on=true;prS.insp=!!insp;if(insp){inspectUntil=now+26;say('🚪 校長帶著筆記本走進教室視察！（老師懷疑值雙倍累積）',4000)}pr.visible=true;pr.position.set(0,0,9.3);prS.path=astar(0,9.3,0,3);prS.phase=1;prS.wait=0;talk(prb,'怎麼回事？！',3);news('教導主任聞聲趕到現場',true)}
+function addBarrel(x,z,extra){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);const b=cyl(.32,.32,.9,0xffcc00,0,.45,0,g);cyl(.33,.33,.1,0xdd2222,0,.45,0,g);cyl(.33,.33,.06,0x444444,0,.9,0,g);box(.22,.22,.02,0x111111,0,.45,.33,g);targets.push(b);const o=prop(g,x,z,.35,.35,0xffcc00,true,.5);o.barrel=true;o.extra=extra;dirty=true}
+function applyLights(on){lightsOn=on;const c=on?0xdfeef5:0x0b0f18;HL.intensity=on?1.05:.22;dl.intensity=on?.55:.08;S.background=new THREE.Color(c);S.fog.color.set(c);LM.color.set(on?0xffffff:0x222222);tSpot.intensity=on?0:2.2;pSpot.intensity=on?0:1.6}
+function destFrac(){let a=0,t=0;props.forEach(o=>{if(!o.perm){t++;if(!o.alive)a++}});return t?a/t:0}
+function handDanger(){return hand.some(i=>C0[i][3]>=5||['acid','gas','boom'].includes(C0[i][2]))}
+function igniteLeaks(pos,rad){for(let i=leaks.length-1;i>=0;i--){const L=leaks[i];if(now-L.t>2&&Math.hypot(L.x-pos.x,L.z-pos.z)<rad){leaks.splice(i,1);setTimeout(()=>{stats.gasBoom++;chainB=true;blast(new V(L.x,1,L.z),5.5,6.5);chainB=false;news('瓦斯外洩引發爆炸，附近桌椅化為灰燼',true)},300)}}}
+function leakGas(){if(state!=='play')return;let b=aimB&&aimB.alive?aimB:null;if(!b){say('靠近實驗桌才能擰開瓦斯');return}if(leaks.some(L=>L.x===b.x&&L.z===b.z)){say('這桌瓦斯已經在漏了');return}leaks.push({x:b.x,z:b.z,t:now,w:false});if(!sneak())say('🔥 你偷偷擰開了本生燈的瓦斯…（遇到火花會爆炸）',3000)}
+function tamper(){if(state!=='play')return;if(!hand.length){say('先拿藥品，再對準附近實驗桌按 R');return}let b=aimB&&aimB.alive?aimB:null;
+if(!b){say('附近沒有實驗桌');return}if(b.taint){say('這桌已經被你動過手腳了');return}b.taint=hand.slice();hand=[];if(!sneak())say('🕵️ 你偷偷把藥倒進同學的燒杯…');sfx('fizz');
+students.forEach(s=>{if(s.mode==='work'&&s.type==='snitch'&&Math.hypot(s.g.position.x-C.position.x,s.g.position.z-C.position.z)<5&&Math.random()<(TAL.ninja?0:.4)){talk(s.b,'你在幹嘛？！',2);susp+=10}})}
+function frameBlast(s){const b=s.bench,h=b.taint;b.taint=null;if(!h)return;const pos=new V(b.x+(s.spot[0]-b.x)*.3,.95,b.z-.5);talk(s.b,'咦？燒杯怎麼冒泡了…',2);const keep=hand;hand=h;npcPour=2;pour(pos);npcPour=false;hand=keep;
+setTimeout(()=>{if(now-lastSeen>4){if(Math.hypot(C.position.x-s.g.position.x,C.position.z-s.g.position.z)<3&&!hand.includes(BOOK))susp+=15;framed++;comboHit('frame');floatT('+'+(300+(s.type==='snitch'?200:0))+' 完美嫁禍！',new V(s.g.position.x,2.4,s.g.position.z),'#7aff30');addChaos((300+(s.type==='snitch'?200:0))*(mod==='devil'?3:1));say(s.type==='snitch'?'🎯 嫁禍成功！老師認定這位「乖寶寶」是雙面人':'🎯 嫁禍成功！老師把同學叫去罰站',3500);talk(tb,s.type==='snitch'?'平常看你最乖，原來是雙面人！':'你！去門口罰站！',3);if(s.type==='snitch'){s.tc=1e9;news('學霸同學疑似雙面人，老師：我對你很失望',true)}susp=Math.max(0,susp-50);news('某同學聲稱試管自己爆炸，老師表示不予採信',true);slow=1.5;s.idleT=10;if(s.mode!=='stun'){goTo(s,0,8.8,'idle',2);talk(s.b,'不是我啊！！',3)}}else say('你剛才被老師看到了，嫁禍失敗…',3000)},1200)}
+function gather(s,pos,lines){talk(s.b,pick(lines),2.5);const a=Math.random()*6.28;s.wp=pos.clone();goTo(s,Math.max(-8.5,Math.min(8.5,pos.x+Math.cos(a)*3.5)),Math.max(-8.5,Math.min(8.5,pos.z+Math.sin(a)*3.5)),'watchAt',1.6)}
+function updPr(dt){if(!prS.on)return;const p=pr.position;if(now>prb.e)prb.sp.visible=false;
+if(prS.stun>0){prS.stun-=dt;pr.rotation.x=-1.5;p.y=.3;if(prS.stun<=0){pr.rotation.x=0;p.y=0}return}
+if(now>prS.cd&&slips.some(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r)){prS.stun=3;prS.path=[];prS.cd=now+8;stats.slip++;stats.tStun++;addChaos(400);talk(prb,'哇啊啊！！',2);news('教導主任在泡沫上滑倒，雙倍混沌！',true);slow=1.5;return}
+if(prS.wait>0){prS.wait-=dt;if(prS.wait<=0){prS.phase=2;prS.path=astar(p.x,p.z,0,9.3)}return}
+if(prS.path.length){const n=prS.path[0],dx=n[0]-p.x,dz=n[1]-p.z,d=Math.hypot(dx,dz);if(d<.25){prS.path.shift();if(!prS.path.length){if(prS.phase===1){prS.wait=spk==='boss'?1e9:prS.insp?20:14;talk(prb,prS.insp?'嗯…讓我看看你們的實驗':'誰在搞破壞！？',3)}else{prS.on=false;pr.visible=false;prS.insp=false;prS.det=false}}}else{{const sp3=slimes.some(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r)?1.1:2.2;p.x+=dx/d*sp3*dt;p.z+=dz/d*sp3*dt}pr.rotation.y=Math.atan2(dx,dz)}}
+push(p,.35)}
+function updExtra(dt,rdt){const tp=tg.position;updExtra2(dt);
+if(mode!=='sandbox')timeLeft-=rdt;maxSusp=Math.max(maxSusp,susp);if(mode==='sandbox')susp=0;
+for(let i=slips.length-1;i>=0;i--)if(now>slips[i].t)slips.splice(i,1);
+for(let i=smokes.length-1;i>=0;i--){const z=smokes[i];if(now>z.t){smokes.splice(i,1);continue}for(let k=0;k<2;k++)P(new V(z.x+(Math.random()-.5)*z.r*1.6,.3+Math.random()*1.5,z.z+(Math.random()-.5)*z.r*1.6),0xb8bcc4,new V(0,.2,0),.7,2.5,0,.4)}
+if(stun<=0&&now>tCd&&slips.some(z=>Math.hypot(tp.x-z.x,tp.z-z.z)<z.r)){stun=3;path=[];tCd=now+8;stats.slip++;stats.tStun++;addChaos(200);talk(tb,'哇啊啊！！',2);news('老師在泡沫上滑倒，全班笑翻',true);slow=1.2}
+leaks.forEach(L=>{if(Math.random()<dt*6)P(new V(L.x+(Math.random()-.5)*2,1.0,L.z+(Math.random()-.5)*.8),0xdcdc70,new V(0,.3,0),.25,3,0,.4);if(!L.w&&now-L.t>6){L.w=true;ev('toxic',new V(L.x,1,L.z),3);news('教室驚傳瓦斯味，同學：「是誰沒關瓦斯？」')}});
+if(chaos>=5000&&!inspDone&&!prS.on&&mode!=='sandbox'){inspDone=true;summonPrincipal(true)}if(now<inspectUntil&&(smokes.length||students.some(s=>s.mode==='stun')||em.some(e=>e.fire)))susp+=5*dt*suspMul;updPr(dt);if(alarm>0&&alarm<6&&!prCalled){prCalled=true;summonPrincipal()}
+if(handDanger())students.forEach(s=>{if(s.type==='snitch'&&s.mode!=='stun'&&now>s.tc&&Math.hypot(s.g.position.x-C.position.x,s.g.position.z-C.position.z)<9&&Math.random()<dt*.35*snM*(TAL.popular?.5:1)){s.tc=now+9;talk(s.b,'老師！他拿著危險藥品！',2.5);susp+=12*suspMul;lure(C.position)}});
+chk+=dt;if(chk>.5){chk=0;if(!rage&&(destFrac()>.5||caught>=2)){rage=true;shake=1.2;slow=.5;say('😡 老師進入暴怒狀態！走更快、看更遠',3500);news('老師情緒不穩，同學建議「保持安靜」',true)}
+if(alarm<=0&&now>evacCool&&students.filter(s=>s.mode==='stun').length>=3){evacCool=now+30;fireAlarm();say('🚑 多人受傷！疏散警報響起',3500)}}
+missions.forEach(m=>{if(!m.done&&m.f()){m.done=true;addChaos(200);say('✅ 任務完成：'+m.t,3000);sfx('fizz')}});
+const ms=missions.length?'<b>'+['','基礎化學課','有機化學實驗室','期末實驗考試'][lvl]+(daily>=0?'・今日：'+DN[daily]:'')+(mod?'・'+MODN[mod]:'')+'</b><br>'+missions.map(m=>(m.done?'✅ ':'⬜ ')+m.t).join('<br>'):'';if(ms!==msCache){msCache=ms;$('ms').innerHTML=ms}
+if(!ended&&mode==='special')updSpecial(dt);else if(!ended&&mode!=='sandbox'){if(destFrac()>=.9)endGame('💥 傳說級結局：整間教室灰飛煙滅','你把實驗室炸得只剩牆壁…',true);
+else if(caught>=3)endGame('📢 全校廣播公開處刑','教導主任吹哨：「三年二班的搗蛋同學，請到訓導處報到」，聲音響遍整個校園…',false);
+else if(mode!=='sandbox'&&timeLeft<=0)endGame('🔔 下課鐘響了',mode==='timed'?'時間到！結算混沌值':'下課了，任務沒有全部完成…',mode==='timed');
+else if(missions.length&&missions.every(m=>m.done))endGame(maxSusp<35&&caught===0?'🥷 神不知鬼不覺':framed>0?'🎭 嫁禍大師':'🏆 惡作劇大成功','所有任務完成！',true)}}
+let masked=false,dmgNT=0,npcPour=false,blindUntil=0,blindT=0,podCool=0,noiseMask=0,sqT=0,tSl=1,usedC=new Set();
+try{usedC=new Set(JSON.parse(localStorage.getItem('lab_used')||'[]'))}catch(e){}
+const slimes=[],UNLOCK=9,NREC=19,METAL=new Set(['鈉金屬','鉀金屬','鋰金屬','銫金屬','鎂粉','鋁熱劑']);
+let unlockedMsg=allDis.size>=UNLOCK;
+const tgMask=new THREE.Group();tgMask.position.set(0,1.7,.2);tg.add(tgMask);cyl(.1,.1,.12,0x333b45,0,-.04,.02,tgMask).rotation.x=Math.PI/2;box(.3,.07,.05,0x66ccff,0,.07,-.01,tgMask);tgMask.visible=false;
+{const g=new THREE.Group();g.position.set(7.2,0,9.0);S.add(g);box(.9,1.0,.6,0x8a5a32,0,.5,0,g);box(1.0,.06,.7,0x6a4020,0,1.03,0,g);cyl(.07,.07,.05,0xdd2222,0,1.09,0,g);prop(g,7.2,9.0,.45,.3,0x8a5a32,true,1,true)}
+function slipChain(s0){const q=[s0],seen=new Set([s0]);let n=0,hitT=false;
+while(q.length){const s=q.shift();if(s.mode==='stun'||now<s.sc)continue;n++;s.mode='stun';s.t=2.2;s.path=[];s.sc=now+10;s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,pick(['哇啊！','滑倒啦！','哎唷！']),2);
+students.forEach(o=>{if(!seen.has(o)&&Math.hypot(o.g.position.x-s.g.position.x,o.g.position.z-s.g.position.z)<2.2){seen.add(o);q.push(o)}});
+if(stun<=0&&Math.hypot(tg.position.x-s.g.position.x,tg.position.z-s.g.position.z)<2.5)hitT=true}
+if(hitT){stun=3;path=[];stats.tStun++}
+if(n>=1){comboHit('slip');sfx('whistle')}if(n>=3){stats.strike++;floatT('🎳 STRIKE! +'+100*n,new V(s0.g.position.x,2,s0.g.position.z),'#ffd23f');addChaos(100*n+(hitT?300:0));say('🎳 全壘打！Strike！連倒 '+n+' 人'+(hitT?'，連老師也絆倒了！':''),3500);news('全班像保齡球一樣連環滑倒',true);slow=1.4}
+return n}
+function podium(){if(state!=='play')return;if(Math.hypot(C.position.x-7.2,C.position.z-8.7)>3){say('走近講台，用左鍵點麥克風');return}if(now<podCool){say('廣播系統冷卻中');return}if(!envOk())return;
+podCool=now+30;const rr=Math.random();if(rr<.3){fakeBell();return}if(rr<.55){inspNotice();return}noiseMask=now+10;smokes.length=0;leaks.length=0;for(let i=ps.length-1;i>=0;i--)if(ps[i].gw>=.3){S.remove(ps[i].m);ps.splice(i,1)}
+playMusic();say('📢 全校廣播：音樂響起，聲響被蓋過，煙霧被抽光！',3500);news('廣播系統突然播放音樂，全校一頭霧水',true);susp=Math.max(0,susp-15)}
+function playMusic(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,N=[523,587,659,784,880,784,659,587];for(let i=0;i<32;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=N[(i*3+(i>>3))%8]*(i%8===7?.5:1);g.gain.setValueAtTime(.06,t+i*.3);g.gain.exponentialRampToValueAtTime(.001,t+i*.3+.25);o.connect(g);g.connect(AC.destination);o.start(t+i*.3);o.stop(t+i*.3+.28)}}catch(e){}}
+function updExtra2(dt){const tp=tg.position;updCart(dt);updGenius(dt);if(pStun>0)pStun-=dt;finalOn=mode!=='sandbox'&&!ended&&timeLeft>0&&timeLeft<=30&&spk!=='perfect';if(finalOn){if(!finalMsg){finalMsg=true;say('🔔 黃金 30 秒！爆炸範圍與混沌值 ×2！',4000)}if(now>tickT){tickT=now+.5;sfx('tick')}}
+if(TAL.intuition){const k=.35+.25*Math.sin(now*4);bodies.forEach(b=>{const on=KEYC.has(C0[b.userData.i][0])?1:0;b.material.emissive.setRGB(k*on,k*on,k*on*.4)})}
+for(let i=slimes.length-1;i>=0;i--)if(now>slimes[i].t)slimes.splice(i,1);
+tSl=slimes.some(z=>Math.hypot(tp.x-z.x,tp.z-z.z)<z.r)?.5:1;
+students.forEach(s=>{s.sl=slimes.some(z=>Math.hypot(s.g.position.x-z.x,s.g.position.z-z.z)<z.r)?.5:1;if(s.mode!=='stun'&&now>s.sc&&slips.some(z=>Math.hypot(s.g.position.x-z.x,s.g.position.z-z.z)<z.r))slipChain(s)});
+students.forEach(c=>{if(c.type==='coward'&&c.mode==='go'&&c.spd>3)students.forEach(o=>{if(o!==c&&o.carry&&o.mode!=='stun'&&now>o.dc&&Math.hypot(o.g.position.x-c.g.position.x,o.g.position.z-c.g.position.z)<.8){o.dc=now+15;o.carry=false;talk(o.b,'啊！藥瓶掉了！',2);addChaos(80);news('同學被嚇到手滑，試管意外爆炸',true);const keep=hand;hand=[(Math.random()*48)|0];npcPour=true;pour(new V(o.g.position.x,.3,o.g.position.z));npcPour=false;hand=keep}})});
+if(blindT>0){blindT-=dt;const f=$('flash');f.style.opacity=Math.max(parseFloat(f.style.opacity||0),Math.min(1,blindT/2))}
+if(aim<0&&!aimU&&!aimB){const dS=Math.hypot(C.position.x-8.9,C.position.z-8.8),dP=Math.hypot(C.position.x-7.2,C.position.z-8.7);if(Math.hypot(C.position.x-4.6,C.position.z-8.7)<1.9&&dP>2.2)$('tip').textContent='[E] 竄改黑板上的實驗步驟';else if(dS<1.7&&dS<=dP)$('tip').textContent='[E] 拉下淋浴拉環';else if(dP<2.8)$('tip').textContent='[E] 偷換投影片'}else if(aim>=0&&TAL.intuition&&KEYC.has(C0[aim][0]))$('tip').textContent+=' ✨三元配方關鍵材料';updExtra3(dt)}
+let finalOn=false,finalMsg=false,tickT=0,redeem=0,accidentT=0,inspDone=false,inspectUntil=0,smoothUsed=false,pStun=0,projT=0,redT=0,showerT=0,showerCd=0,bank=0,cartLast={x:-1.2,z:.5};
+const TAL={vest:false,ninja:false,intuition:false,smooth:false,clone:false,boomup:false,chain:false,quiet:false,ghost:false,popular:false,prankster:false,greed:false,lucky:false};
+try{bank=+localStorage.getItem('lab_bank')||0;Object.assign(TAL,JSON.parse(localStorage.getItem('lab_talents')||'{}'))}catch(e){}
+const TL=[['vest','防爆實驗袍','被自己的爆炸波及不會被炸暈，只會變成爆炸頭',1500],['ninja','忍者腳步','偷下藥和擰瓦斯不會被察覺（代價：被抓到時懲罰雙倍）',2500],['intuition','化學直覺','三元配方的關鍵藥瓶在櫃子裡會發光',2000],['smooth','口才大師','每局第一次被抓會自動把鍋甩給旁邊的同學',3500],['chain','連環引信','桶子、推車、瓦斯引發的連鎖爆炸半徑 ×1.5',2500],['quiet','輕聲細語','現場痕跡引起的懷疑累積 ×0.7',3000],['ghost','幽靈步','老師視野縮小 20%（代價：你的移動速度 -10%）',4000],['popular','人緣王','小跟班幫你把風 60 秒，抓耙子告狀機率減半',2500],['prankster','惡搞專家','課桌抽屜一定有東西，更常翻到整人道具',2000],['greed','混沌貪婪','混沌值 ×1.25（代價：懷疑累積 ×1.25）',3500],['lucky','幸運草','取得禁忌原液只要 1 秒',1800],['boomup','烈性配方','爆炸範圍 +60%（代價：拿藥瓶時 15% 機率手滑，藥水掉在自己腳邊爆開）',3000],['clone','影分身惡作劇','（需先買忍者腳步與口才大師）被抓瞬間留下煙霧彈和稻草人，自己躲到藥櫃旁（每局 2 次）',5000]];
+const KEYC=new Set(['雙氧水','碘化鉀','洗碗精','鎂粉','氯酸鉀','過錳酸鉀','硝酸銨','疊氮化鈉','膠水','硼砂','色素']);
+function saveT(){try{localStorage.setItem('lab_bank',bank);localStorage.setItem('lab_talents',JSON.stringify(TAL))}catch(e){}}
+function showShop(){$('ov').innerHTML='<h1>🧬 實驗室傳說・天賦樹</h1><div>混沌存款：<b>'+bank+'</b>（每局結算的混沌值會累積）</div><div id="menu">'+TL.map(t=>'<div style="margin:6px;max-width:520px">'+(TAL[t[0]]?'✅ ':'')+'<b>'+t[1]+'</b> <span style="font-size:12px;color:#c0392b">['+STREAM[t[0]]+']</span>（'+t[3]+'）<br><span style="font-size:13px">'+t[2]+'</span><br>'+(TAL[t[0]]?'':'<button data-k="'+t[0]+'">購買</button>')+'</div>').join('')+'<button id="shopback">返回主選單</button></div>';
+document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=TL.find(x=>x[0]===b.dataset.k);if(t[0]==='clone'&&!(TAL.ninja&&TAL.smooth)){b.textContent='需先買忍者腳步＋口才大師';return}if(bank>=t[3]){bank-=t[3];TAL[t[0]]=true;saveT();showShop()}else b.textContent='混沌不足'});
+$('shopback').onclick=e=>{e.stopPropagation();$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}}
+const WBorig=WB.material.map;
+const FUNNY=tex(512,230,c=>{c.fillStyle='#fff7a0';c.fillRect(0,0,512,230);c.fillStyle='#ffd23f';c.beginPath();c.arc(110,115,80,0,6.29);c.fill();c.fillStyle='#222';c.beginPath();c.arc(80,95,10,0,6.29);c.arc(140,85,16,0,6.29);c.fill();c.lineWidth=8;c.strokeStyle='#222';c.beginPath();c.arc(110,130,40,.1,3.0);c.stroke();c.fillStyle='#ff5a5a';c.fillRect(100,165,30,35);c.fillStyle='#222';c.font='bold 38px sans-serif';c.fillText('老師的搞笑醜照',220,110);c.font='24px sans-serif';c.fillText('（放大版・全班觀賞中）',220,160)});
+function sneak(){if(now-lastSeen<.4&&!TAL.ninja){susp+=35*suspMul;say('老師看到你鬼鬼祟祟的！',3000);return true}return false}
+function checkRedeem(){if(redeem===3&&caught>=2&&now<accidentT){redeem=0;caught--;if(caught<2){masked=false;tgMask.visible=false}say('🕊 將功贖罪！老師感動地撤銷了一次警告',4000);news('學生英勇滅火，老師當場撤銷警告',true);addChaos(100)}}
+function hitPrincipal(pos,r,kind){if(!prS.on||Math.hypot(pr.position.x-pos.x,pr.position.z-pos.z)>r)return;if(kind==='elephant'){prS.stun=5;prS.path=[];talk(prb,'這…這是什麼東西！？',3)}else talk(prb,'我的皮鞋！！',3);
+if(prS.insp&&!stats.principalHit){stats.principalHit++;addChaos(1500);setTimeout(()=>say('🏅 隱藏成就：《校長的特別關照》！',4500),1800);news('校長視察遭遇不明泡沫攻擊，全校震驚',true);slow=1.6;try{localStorage.setItem('lab_ach','1')}catch(e){}}else addChaos(300)}
+function interact(){if(Math.hypot(C.position.x-4.6,C.position.z-8.7)<1.9&&Math.hypot(C.position.x-7.2,C.position.z-8.7)>2.2){boardHack();return true}const dS=Math.hypot(C.position.x-8.9,C.position.z-8.8),dP=Math.hypot(C.position.x-7.2,C.position.z-8.7);if(dS<1.7&&dS<=dP){shower();return true}if(dP<2.6){projector();return true}return false}
+function shower(){if(now<showerCd){say('淋浴的水還在流…');return}if(!envOk())return;showerCd=now+20;showerT=now+12;stain(8.3,8.2,0x6aa8ff,3).material.opacity=.3;
+em.push({age:0,t:6,fn:()=>burst(new V(8.9,2.4,8.8),[0x9fd0ff,0xffffff],10,.6,-2,.08,1.1,-8)});
+em.forEach(e=>{if(e.fire&&Math.hypot(e.p.x-8.9,e.p.z-8.8)<5)e.t=0});messes=messes.filter(m=>Math.hypot(m.p.x-8.9,m.p.z-8.8)>4);
+ev('fun',new V(8.5,.2,8.4),5);sfx('fizz');say('🚿 你拉下了緊急淋浴拉環！角落積水了（鈉、鉀遇水會二次爆炸）',3500);news('緊急淋浴突然啟動，角落變成水池')}
+function projector(){if(now<projT){say('投影機還在放同一張照片');return}if(!envOk())return;projT=now+40;redT=now+10;
+WB.material.map=FUNNY;WB.material.needsUpdate=true;setTimeout(()=>{WB.material.map=WBorig;WB.material.needsUpdate=true},10000);
+const bp2=new V(5,0,8);students.forEach(s=>{if(s.mode!=='stun'){watch(s,bp2,10);talk(s.b,pick(['哈哈哈哈！','老師的照片！','笑死我了！']),3)}});
+susp=Math.min(99,susp+25);if(stun<=0){talk(tb,'誰換的簡報！！',3);lure(bp2)}addChaos(150);news('化學分子結構簡報突然變成老師的搞笑照片，全班爆笑',true)}
+const cartG=new THREE.Group();cartG.position.set(-1.2,0,.5);S.add(cartG);box(1.0,.05,.6,0x9aa4ad,0,.8,0,cartG);box(1.0,.05,.6,0x9aa4ad,0,.3,0,cartG);
+[[-.45,-.25],[.45,-.25],[-.45,.25],[.45,.25]].forEach(([x,z])=>{cyl(.02,.02,.8,0x777777,x,.5,z,cartG);cyl(.06,.06,.04,0x222222,x,.06,z,cartG)});
+box(.04,.04,.6,0x777777,.5,1.1,0,cartG);box(.04,.3,.04,0x777777,.5,.95,.25,cartG);box(.04,.3,.04,0x777777,.5,.95,-.25,cartG);
+[-.3,-.1,.1,.3].forEach((x,i)=>cyl(.07,.07,.16,[0x66ccff,0x88ff88,0xffcc66,0xff88aa][i],x,.9,i%2?.12:-.12,cartG,.55));
+const cartO=prop(cartG,-1.2,.5,.55,.4,0x9aa4ad,true,.8),cv={x:0,z:0};cartO.cart=true;
+function cartKick(pos,r){const p=cartG.position,dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz)+.1;if(d<r*2){const k=Math.min(10,r*5/d);cv.x+=dx/d*k;cv.z+=dz/d*k}}
+function updCart(dt){if(!cartO.alive)return;const p=cartG.position,dx=p.x-C.position.x,dz=p.z-C.position.z,d=Math.hypot(dx,dz);
+if(d<1.0&&d>.01&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight)){cv.x+=dx/d*9*dt;cv.z+=dz/d*9*dt}
+if(Math.hypot(p.x+7.5,p.z-9.3)<1.3)shock();p.x+=cv.x*dt;p.z+=cv.z*dt;const k=Math.pow(.08,dt);cv.x*=k;cv.z*=k;cartO.solid=false;push(p,.5);cartO.solid=true;cartO.x=p.x;cartO.z=p.z;
+if(Math.hypot(p.x-cartLast.x,p.z-cartLast.z)>.25){cartLast={x:p.x,z:p.z};dirty=true}}
+const gen={on:false,path:[],stun:0,tgt:null,cd:0,spd:2.6};
+{const g=new THREE.Group();cyl(.2,.24,.6,0x8e44ad,0,1,0,g);box(.12,.6,.14,0x2b3050,-.09,.3,0,g);box(.12,.6,.14,0x2b3050,.09,.3,0,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),M(0xf2c9a0));hd.position.y=1.5;g.add(hd);box(.34,.05,.34,0xb44cff,0,1.62,0,g);box(.27,.06,.05,0x222222,0,1.5,.14,g);box(.08,.45,.08,0x8e44ad,-.27,1.1,0,g);box(.08,.45,.08,0x8e44ad,.27,1.1,0,g);g.visible=false;S.add(g);gen.g=g;gen.b=bubble(g,2.2)}
+function genStun(t){if(gen.on&&gen.stun<=0){gen.stun=t;gen.path=[];talk(gen.b,'我的眼睛…',2.5)}}
+function genGo(x,z){gen.path=astar(gen.g.position.x,gen.g.position.z,x,z);gen.path.push([x,z])}
+function updGenius(dt){if(!gen.on)return;const g=gen.g,p=g.position;if(now>gen.b.e)gen.b.sp.visible=false;
+if(gen.stun>0){gen.stun-=dt;g.rotation.z=.25*Math.sin(now*9);return}g.rotation.z=0;
+if(gen.path.length){const n=gen.path[0],dx=n[0]-p.x,dz=n[1]-p.z,d=Math.hypot(dx,dz);if(d<.2)gen.path.shift();else{p.x+=dx/d*gen.spd*dt;p.z+=dz/d*gen.spd*dt;g.rotation.y=Math.atan2(dx,dz)}push(p,.3);return}
+if(gen.tgt){const q=gen.tgt;gen.tgt=null;
+if(q.k==='fire'&&q.e.t>0){q.e.t=0;talk(gen.b,'我來滅火！',2)}
+else if(q.k==='stun'&&q.s.mode==='stun'){q.s.t=0;talk(gen.b,'同學，我扶你起來！',2)}
+else if(q.k==='taint'&&q.b.taint){q.b.taint=null;talk(gen.b,'這燒杯被動過手腳！',2.5);susp+=8*suspMul;lure(C.position);stats.genBlock++}
+gen.cd=1.2;return}
+gen.cd-=dt;if(gen.cd>0)return;gen.cd=1;
+const fe=em.find(e=>e.fire&&e.t>.5),tb2=benchProps.find(b=>b.alive&&b.taint),st=students.find(s=>s.mode==='stun');
+if(fe){gen.tgt={k:'fire',e:fe};genGo(fe.p.x,fe.p.z)}else if(tb2){gen.tgt={k:'taint',b:tb2};genGo(tb2.x,tb2.z-1.25)}else if(st){gen.tgt={k:'stun',s:st};genGo(st.g.position.x,st.g.position.z)}else if(Math.random()<.15){const q=pick(AI);genGo(q[0],q[1])}}
+const usables=[];let aimU=null,aimB=null,aimPt=null,mDown=false,repP=0,fT=0,fDown=false,quakeT=0,tBt=0,panelOn=true,dirT=0,comboN=0,comboT=-99,comboLast='',hotSig='';
+const balls=[],floats=[],GLOW=new Set(['白磷','色素','亮粉混劑','彩紙粉','銅鹽煙火粉','鍶鹽焰色劑','乾冰','鎂粉']),DNG=C0.map((c,i)=>['boom','fire','acid','spark'].includes(c[2])?i:-1).filter(i=>i>=0),RK=['D','C','B','A','S','諾貝爾破壞王'];
+const REC=[['氣爆','火系藥品＋毒氣'],['蒸氣爆炸','火系＋極冷（冰）'],['酸焰爆燃','酸＋火系'],['酸蝕引爆','酸＋爆炸物'],['泡沫火山','泡沫＋爆炸物'],['超級強酸','多瓶強酸（酸性總威力 14 以上）'],['遇水爆燃','火系＋泡沫'],['煙火秀','火花類＋亮粉類'],['混沌反應','同時混 3 種以上不同屬性'],['催淚瓦斯','兩種毒氣'],['發泡劑洪水','兩種泡沫'],['煙霧彈','乾冰類霧＋任何藥品'],['遇水二次爆炸','灑水或淋浴後的鈉、鉀、鋰、銫'],['氫氣爆','酸＋金屬'],['大象牙膏噴泉','雙氧水＋碘化鉀＋洗碗精'],['閃光震撼彈','鎂粉＋氧化劑＋火源'],['史萊姆沼澤','膠水＋硼砂＋色素'],['臭味彈','硫化氫＋硫磺粉'],['笑氣擴散','笑氣倒在通風口下方（四個角落的天花板）']];
+const hitBox=(w,h,d,x,y,z,k)=>{const m=box(w,h,d,0,x,y,z,S,new THREE.MeshBasicMaterial({visible:false}));m.userData.kind=k;usables.push(m)};
+hitBox(.4,.6,.5,7.3,1.3,9.0,'mic');cyl(.02,.02,.25,0x222222,7.2,1.18,9.0);cyl(.05,.05,.07,0x333333,7.2,1.34,9.0);
+box(.16,.24,.03,0xffffff,1.6,1.4,9.82);box(.05,.08,.04,0xdd2222,1.6,1.4,9.78);hitBox(.5,.6,.3,1.6,1.4,9.7,'light');
+box(.5,.7,.12,0x6a737d,-7.5,1.4,9.78);box(.1,.1,.04,0xffcc00,-7.5,1.55,9.7);
+const tSpot=new THREE.SpotLight(0xfff2c0,0,12,.6,.4);tSpot.position.set(0,1.7,.2);tg.add(tSpot);tSpot.target.position.set(0,1,6);tg.add(tSpot.target);
+function showHud(on){const mm=$('mascot');if(mm)mm.style.display=on?'none':'block';['hud','cross','hot'].forEach(i=>$(i).style.display=on?(i==='hot'?'flex':'block'):'none')}showHud(false);
+function cast(t){const e=$('cast');e.textContent=t;e.style.opacity=1;clearTimeout(cast.h);cast.h=setTimeout(()=>e.style.opacity=0,5000)}
+function floatT(txt,pos,col){const d=document.createElement('div');d.className='fl';d.textContent=txt;if(col)d.style.color=col;document.body.appendChild(d);floats.push({d,p:pos.clone(),t:0})}
+function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.p.y+=dt*.9;const v=f.p.clone().project(C);if(v.z>1||f.t>1.6){f.d.remove();floats.splice(i,1);continue}f.d.style.left=((v.x*.5+.5)*innerWidth)+'px';f.d.style.top=((-v.y*.5+.5)*innerHeight)+'px';f.d.style.opacity=Math.max(0,1.6-f.t)}}
+function comboHit(n){if(now-comboT<5&&n!==comboLast)comboN++;else if(now-comboT>=5)comboN=1;comboT=now;comboLast=n;maxCombo=Math.max(maxCombo,comboN)}
+const comboMult=()=>now-comboT<5&&comboN>=2?Math.min(5,1+comboN*.5):1;
+function updCombo(){const e=$('cmb');if(!(now-comboT<5&&comboN>=1)){if(e.innerHTML)e.innerHTML='';return}const r=RK[Math.min(5,Math.floor((comboN-1)/2))],m=comboMult(),w=Math.max(0,(5-(now-comboT))/5*100);
+e.innerHTML='<div style="font-size:'+(22+comboN*2)+'px;color:#ffe14d">'+r+'　×'+m.toFixed(1)+'</div><div style="font-size:13px">連擊 '+comboN+'</div><div class="bar" style="margin-left:auto;width:120px"><i style="width:'+w+'%;background:#ffe14d"></i></div>'}
+function updHot(){const sig=hand.join(',');if(sig===hotSig)return;hotSig=sig;const hx=n=>'#'+n.toString(16).padStart(6,'0');
+const sl=i=>{const c=hand[i]!==undefined?C0[hand[i]]:null;return '<div class="slot">'+(c?'<div class="liq" style="background:'+hx(c[1])+';border-top:7px solid '+hx(TAGC[c[2]])+'"></div><small>'+c[0]+'</small>':'<small style="opacity:.6">'+(i?'右手':'左手')+'</small>')+'</div>'};
+$('hot').innerHTML=sl(0)+sl(1)+'<div class="slot"><div style="font-size:26px">🧯</div><small>F 長按</small></div>'+(hand.length>2?'<div class="slot"><small>+'+(hand.length-2)+' 瓶</small></div>':'')}
+function rightClick(){if(hand.length>=2&&allDis.size>=UNLOCK)throwHand(true);else throwHand()}
+function brokenNear(){return aimPt?props.find(o=>!o.alive&&!o.perm&&Math.hypot(o.x-aimPt.x,o.z-aimPt.z)<2.2)||null:null}
+function repair(o){o.alive=true;o.mesh.visible=true;o.burn=0;dirty=true;if(now>repCool){repCool=now+3;stats.rep++}messes=messes.filter(m=>Math.hypot(m.p.x-o.x,m.p.z-o.z)>3);susp=Math.max(0,susp-8);
+for(let i=stains.length-1;i>=0;i--){const m=stains[i];if(Math.hypot(m.position.x-o.x,m.position.z-o.z)<2.5){S.remove(m);stains.splice(i,1)}}if(now<accidentT){redeem|=2;checkRedeem()}sfx('ding');mkAlly(new V(o.x,0,o.z));say('🛠 修好了！老師的懷疑下降（附近同學願意幫你把風）',2500)}
+function shock(){if(!panelOn)return;const wet=alarm>0||wetT>0,loc=now<showerT;if(!wet&&!loc)return;panelOn=false;const inZ=(x,z)=>wet||Math.hypot(x-8.5,z-8.4)<3.5;sfx('boom',2);cast('⚡ 漏電！積水通電了！');
+const zap=(p,fn)=>{burst(new V(p.x,1,p.z),[0xffff80,0xffffff,0x80d0ff],30,2,3,.1,.8,-4);floatT('⚡ 觸電！',new V(p.x,2.2,p.z),'#ffe14d');fn()};
+students.forEach(s=>{if(inZ(s.g.position.x,s.g.position.z)&&s.mode!=='stun')zap(s.g.position,()=>{s.mode='stun';s.t=3;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'麻麻麻麻！',2.5);addChaos(40)})});
+if(stun<=0&&inZ(tg.position.x,tg.position.z))zap(tg.position,()=>{stun=3;path=[];stats.tStun++;addChaos(300);talk(tb,'啊啊啊啊！',3);stats.tShock++});
+if(!TAL.vest&&inZ(C.position.x,C.position.z)){pStun=1.5;say('⚡ 你也被電到了！')}
+if(prS.on&&inZ(pr.position.x,pr.position.z)){prS.stun=3;prS.path=[];addChaos(300)}comboHit('shock');news('教室漏電，全班跳起電舞',true)}
+function copycat(pos){students.filter(s=>s.type==='gawker'&&s.mode!=='stun'&&Math.hypot(s.g.position.x-pos.x,s.g.position.z-pos.z)<14&&Math.random()<.8).slice(0,2).forEach(s=>{talk(s.b,'我也來試試！',2.5);goTo(s,pick([-6,-2,2,6]),-8.5,'take');
+setTimeout(()=>{if(state!=='play'||s.mode==='stun')return;const keep=hand;hand=Math.random()<.8?[pick(DNG),pick(DNG)]:[(Math.random()*48)|0];npcPour=true;pour(new V(s.g.position.x,.4,s.g.position.z));npcPour=false;hand=keep;talk(s.b,'咦？怎麼會這樣！',2)},7000)});news('吃瓜群眾有樣學樣，亂拿藥品開始實驗…',true)}
+function director(k){const r=k==='lunch'?.1:k==='quake'?.5:k==='ball'?.9:Math.random();
+if(r<.34){cast('🍱 午餐時間到！外送員把一箱酒精膏送進教室');[[-8,-5.6],[8,-2.8],[-8,5.6],[1.4,9.3]].filter(a=>!props.some(o=>o.alive&&o.barrel&&Math.hypot(o.x-a[0],o.z-a[1])<1)).slice(0,3).forEach(a=>addBarrel(a[0],a[1],true))}
+else if(r<.67){cast('🌋 地震警報！教室劇烈搖晃，架上的藥瓶掉下來了');quakeT=3;[500,1200,2000].forEach(ms=>setTimeout(()=>{if(state!=='play')return;const keep=hand;hand=[(Math.random()*48)|0,(Math.random()*48)|0];npcPour=true;pour(new V(pick([-6,-2,2,6])+(Math.random()-.5),1.2,-8.2));npcPour=false;hand=keep},ms))}
+else{cast('🏐 隔壁班的躲避球飛進教室了！');const g=pick(glass);if(g.visible){g.visible=false;g.dt=now;stats.win++;dmgNT+=12000;burst(new V(-9.6,2.8,g.position.z),[0xbfe8ff,0xffffff],30,3,2,.1,2,-9)}
+const m=new THREE.Mesh(sg,pm(0xff4040));m.scale.setScalar(.25);m.position.set(-9.5,2.5,g.position.z);S.add(m);balls.push({m,v:new V(12,3,(Math.random()-.5)*6),t:9})}}
+function showModes(){const dn=DN[Math.floor(Date.now()/864e5)%4];$('ov').innerHTML='<h1>選擇關卡</h1><div class="cards">'+[['mission',1,'📘','基礎化學課','★☆☆☆☆','完成 3 個任務'],['mission',2,'🔥','有機化學實驗室','★★★☆☆','易燃物更多，火燒更快'],['mission',3,'📝','期末實驗考試','★★★★★','老師嚴格、同學愛告狀、紫頭帶資優生'],['timed',1,'⏱','限時爆破','★★☆☆☆','3 分鐘衝混沌值'],['sandbox',1,'♾','無盡沙盒','☆☆☆☆☆','老師抓不到你'],['daily',1,'📅','每日挑戰','★★★☆☆','今日：'+dn]].map(c=>'<button class="card" data-m="'+c[0]+'" data-l="'+c[1]+'"><div style="font-size:34px">'+c[2]+'</div><b>'+c[3]+'</b><div style="color:#c0392b">'+c[4]+'</div><div style="font-size:12px">'+c[5]+'</div></button>').join('')+'</div><div id="menu"><button id="mspec">⭐ 特殊關卡</button><button id="mback">返回</button></div>';
+document.querySelectorAll('#ov [data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();startGame(b.dataset.m,+b.dataset.l||1,b.dataset.sp)});$('mspec').onclick=e=>{e.stopPropagation();showSpecials()};$('mback').onclick=e=>{e.stopPropagation();$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}}
+function showCodex(){$('ov').innerHTML='<h1>🧪 化學圖鑑</h1><div>隱藏配方 '+allDis.size+'/'+NREC+'（解鎖前只有剪影）　金色獎狀 '+certs.size+'/3'+(certs.size?'：'+[...certs].join('、'):'')+'</div><div style="text-align:left;width:100%;font-size:14px">'+REC.map(r=>allDis.has(r[0])?'<div>✅ <b>'+r[0]+'</b>：'+r[1]+'</div>':'<div style="opacity:.6">⬛ ？？？ '+(CLUE[r[0]]||'')+'</div>').join('')+'</div><div style="margin-top:8px;font-size:13px;text-align:left;width:100%">藥品收集 '+usedC.size+'/48：'+C0.slice(0,48).map(c=>usedC.has(c[0])?c[0]:'？').join('・')+'</div><div id="menu"><button id="cxback">返回</button></div>';
+$('cxback').onclick=e=>{e.stopPropagation();$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}}
+function updExtra3(dt){autoRepair();updExtra6(dt);updExtra5(dt);updExtra4(dt);updHot();updCombo();updFloats(dt);
+const fc=stun>0?'😵':masked&&susp>55?'😷':susp<25?'🙂':susp<55?'🤨':susp<85?'😡':'🤬';if($('face').textContent!==fc)$('face').textContent=fc;
+if(fDown&&now-fT>.25)extinguish();if(quakeT>0){quakeT-=dt;shake=Math.max(shake,.9)}
+if(mode!=='sandbox'&&dirT>0&&now>dirT){dirT=now+60;if(dirN<2){dirN++;pend=pick(['lunch','quake','ball']);cast('📢 廣播：5 秒後有突發事件！');setTimeout(()=>{if(state==='play')director(pend)},5000)}}
+if(mDown&&aim<0&&!aimU&&!hand.length){const o=brokenNear();if(o){repP+=dt;$('tip').textContent='修復中… '+Math.min(100,Math.round(repP*100))+'%';if(repP>=1){repP=0;repair(o)}}else repP=0}else repP=0;
+if(!lightsOn){const k=.7+.3*Math.sin(now*3);bodies.forEach(b=>{if(GLOW.has(C0[b.userData.i][0]))b.material.emissive.setRGB(0,k,k*.6)})}else if(!TAL.intuition)bodies.forEach(b=>b.material.emissive.setRGB(0,0,0));
+for(let i=balls.length-1;i>=0;i--){const b=balls[i],p=b.m.position;b.t-=dt;b.v.y-=9*dt;p.addScaledVector(b.v,dt);
+if(p.y<.22){p.y=.22;b.v.y=Math.abs(b.v.y)*.85}if(p.y>3.8){p.y=3.8;b.v.y=-Math.abs(b.v.y)}if(Math.abs(p.x)>9.6){p.x=Math.sign(p.x)*9.6;b.v.x*=-1}if(Math.abs(p.z)>9.6){p.z=Math.sign(p.z)*9.6;b.v.z*=-1}
+students.forEach(s=>{if(s.mode!=='stun'&&Math.hypot(s.g.position.x-p.x,s.g.position.z-p.z)<.6&&p.y<1.8&&now>(s.bt||0)){s.bt=now+2;s.mode='stun';s.t=2;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'誰丟的球！',2);addChaos(30)}});
+if(stun<=0&&now>tBt&&Math.hypot(tg.position.x-p.x,tg.position.z-p.z)<.7&&p.y<1.9){tBt=now+3;stun=2;path=[];talk(tb,'哎唷！',2);addChaos(80);stats.tStun++}
+props.forEach(o=>{if(o.alive&&!o.perm&&Math.abs(p.x-o.x)<o.hw&&Math.abs(p.z-o.z)<o.hd&&p.y<1.2){b.v.x*=-1;b.v.z*=-1;if(Math.random()<.35)kill(o)}});
+if(b.t<=0){S.remove(b.m);balls.splice(i,1)}}}
+const ices=[],stinks=[],holes=[];let frozenT=0,rocketT=0,bellT=0,detDone=false,detCd=0,tSkid=0,tStinkT=0,tIceCd=0,tSlide=null,cloneUsed=0,cupCd=0;
+TAGC.bh=0xb060ff;TYN.bh='黑洞';
+const tgIce=cyl(.5,.5,2.0,0x9fe8ff,0,1,0,tg,.45);tgIce.visible=false;
+students.forEach(s=>{const m=cyl(.45,.45,1.9,0x9fe8ff,0,.95,0,s.g,.45);m.visible=false;s.ice=m;s.iceCd=0});
+cyl(.06,.06,.22,0xc0392b,6.85,1.17,9.05);cyl(.065,.065,.04,0x333333,6.85,1.3,9.05);hitBox(.32,.4,.32,6.85,1.2,9.05,'cup');
+function headline(){const s=stats;return s.principalHit?'《校長室遭泡沫貫穿，校長：我只是來視察的》':s.hole?'《不明紫色黑洞現身實驗室，桌椅與全班同學集體升空》':s.elephant?'《震驚！彩色泡沫柱衝上天花板，老師被黏在牆上動彈不得》':s.flash?'《強光致盲全班，目擊者表示：什麼都沒看見》':s.slime?'《綠色黏液淹沒教室，同學的鞋子集體失蹤》':s.strike?'《保齡球式連環滑倒！全班像骨牌一樣倒下》':framed>=2?'《零目擊者！'+framed+' 名無辜同學被誤認為主謀》':s.barrels>=3?'《廢液桶連環爆炸，環保局：這不是正確處理方式》':s.stink?'《綠色臭氣瀰漫，全班嘔吐衝出教室，老師無法靠近》':s.iceFreeze?'《液態氮遇火堆，全班同學成了冰雕》':s.tear?'《催淚瓦斯籠罩教室，全班哭著衝出去》':s.blast>=5?'《三年二班發生神秘爆炸 '+s.blast+' 次，校長表示將追究責任》':s.fire>=3?'《實驗室多次起火，消防隊：我們來過了》':'《實驗室今日風平浪靜？目擊者：可疑人影一閃而過》'}
+const bounty=()=>Math.round(dmgNT/5+chaos*50);
+function freeze(s,t){s.mode='stun';s.t=t;s.path=[];s.ice.visible=true;s.g.rotation.x=0;s.g.position.y=0;talk(s.b,'…（結冰）',2)}
+function freezeBurst(p){burst(new V(p.x,.6,p.z),[0xffffff,0xdde8ee,0xbfefff],90,3.5,1.2,.45,3.5,.1,.6);em.forEach(e=>{if(e.fire&&Math.hypot(e.p.x-p.x,e.p.z-p.z)<4)e.t=0});
+students.forEach(s=>{if(Math.hypot(s.g.position.x-p.x,s.g.position.z-p.z)<4.5)freeze(s,5)});
+if(Math.hypot(tg.position.x-p.x,tg.position.z-p.z)<4.5){stun=Math.max(stun,5);frozenT=5;path=[];stats.tStun++;addChaos(250);talk(tb,'凍…凍住了…',3)}stats.iceFreeze++;addChaos(200);cast('🧊 冰雕！液態氮遇上火堆，周圍的人全凍住了')}
+function vomit(s){s.idleT=14;goTo(s,pick([-1,0,1]),9.6,'idle',3.5);talk(s.b,pick(['嘔——','太臭了！我要出去！']),3)}
+function cupDose(){if(now<cupCd){say('保溫杯是空的，老師還沒續杯');return}if(!hand.length){say('先拿藥品，再偷偷加進老師的保溫杯');return}const h=hand.map(i=>C0[i]);hand=[];if(sneak())return;if(cupN>=1){susp+=40*suspMul;say('老師對保溫杯起了戒心，當場抓到你！',3000);return}cupN++;
+if(h.some(c=>['乙醚','氨水','酒精'].includes(c[0]))){cupCd=now+40;stun=Math.max(stun,dr(15));path=[];talk(tb,'Zzz…',15);stats.cupSleep++;addChaos(300);cast('😴 老師喝下加料的保溫杯，趴在講台上打呼 15 秒');floatT('+300 呼呼大睡',new V(tg.position.x,2.3,tg.position.z),'#9fe8ff');comboHit('cup')}
+else if(h.some(c=>['fire','spark'].includes(c[2]))){cupCd=now+40;rocketT=25;stats.cupRocket++;talk(tb,'這杯咖啡…好有精神！！',3);addChaos(200);cast('🌶 老師喝了加料的保溫杯，變成火箭老師！');comboHit('cup')}
+else{cupCd=now+20;say('杯子冒出奇怪的氣泡，但老師沒喝…',2500)}}
+function fakeBell(){bellT=now+14;say('🔔 下課鐘響了？（假警報）',3000);students.forEach(s=>{if(s.mode!=='stun'){s.idleT=12;goTo(s,pick([-1,0,1]),9.6,'idle',4);talk(s.b,pick(['下課啦！','衝啊！']),2)}});if(stun<=0){talk(tb,'還沒下課！給我回來！',3);lure(new V(0,0,9.2))}news('全班誤以為下課衝出教室，老師氣得追出去抓人',true)}
+function inspNotice(){say('📢 廣播：校長將於 6 秒後抽查！',3500);news('校長抽查通知響徹校園',true);setTimeout(()=>{if(state==='play')summonPrincipal(true)},6000)}
+function dropHand(){const ns=students.filter(s=>s.mode!=='stun'&&Math.hypot(s.g.position.x-C.position.x,s.g.position.z-C.position.z)<3)[0];
+if(hand.length&&ns){hand=[];talk(ns.b,'欸？這不是我的！',3);if(prS.on&&prS.det&&Math.hypot(pr.position.x-ns.g.position.x,pr.position.z-ns.g.position.z)<6){framed++;comboHit('frame');addChaos(300);floatT('+300 現場栽贓！',new V(ns.g.position.x,2.4,ns.g.position.z),'#7aff30');ns.idleT=10;goTo(ns,0,8.8,'idle',2);say('🎯 現場栽贓成功！探測器對準了那位同學',3500)}else say('🗑 你把藥水塞進同學的抽屜…',1500)}else{hand=[];say('🗑 丟掉手上的藥水',1200)}}
+function unlockBH(){const i=C0.findIndex(c=>c[0]==='彩紙粉');if(i>=0){C0[i]=['迷你黑洞藥水',0xa070ff,'bh',9];const b=bodies.find(b=>b.userData.i===i);if(b)b.material.color.set(0xa070ff)}}
+function cloneDo(){cloneUsed++;susp=30;const p=C.position.clone();smokes.push({x:p.x,z:p.z,r:4.5,t:now+10});burst(new V(p.x,1,p.z),[0xb8bcc4,0xffffff],60,3,1.5,.6,3,.1,.7);
+const g=new THREE.Group();g.position.set(p.x,0,p.z);S.add(g);cyl(.04,.04,1.5,0x8a6a4a,0,.75,0,g);box(.9,.06,.06,0x8a6a4a,0,1.2,0,g);cyl(.2,.2,.5,0xe0c060,0,1.0,0,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),M(0xe8d090));hd.position.y=1.6;g.add(hd);cyl(0,.25,.25,0x6a4a20,0,1.85,0,g);setTimeout(()=>S.remove(g),14000);
+C.position.set(pick([-6,-2,2,6]),1.6,-8.2);hand=[];talk(tb,'抓到你了！…咦？是稻草人？！',3);lure(new V(p.x,0,p.z));say('🪆 影分身惡作劇！你躲到了藥櫃旁',3500);comboHit('clone')}
+function updExtra4(dt){const tp=tg.position;
+for(const arr of [ices,stinks])for(let i=arr.length-1;i>=0;i--)if(now>arr[i].t)arr.splice(i,1);
+students.forEach(s=>{if(s.slide){s.g.position.x+=s.slide.dx*6*dt;s.g.position.z+=s.slide.dz*6*dt;push(s.g.position,.3);s.slide.t-=dt;if(s.slide.t<=0)s.slide=null}
+else if(s.mode!=='stun'&&now>s.iceCd&&ices.some(z=>Math.hypot(s.g.position.x-z.x,s.g.position.z-z.z)<z.r)){s.iceCd=now+8;s.mode='stun';s.t=3;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;s.slide={t:1.1,dx:Math.sin(s.yaw),dz:Math.cos(s.yaw)};talk(s.b,pick(['哇啊啊停不下來！','好滑！！']),2);addChaos(25)}});
+if(tSlide){tp.x+=tSlide.dx*6*dt;tp.z+=tSlide.dz*6*dt;push(tp,.35);tSlide.t-=dt;if(tSlide.t<=0)tSlide=null}
+else if(stun<=0&&now>tIceCd&&ices.some(z=>Math.hypot(tp.x-z.x,tp.z-z.z)<z.r)){tIceCd=now+8;stun=2.8;path=[];tSlide={t:1.1,dx:Math.sin(yaw),dz:Math.cos(yaw)};talk(tb,'哇啊啊——！',2);sfx('whistle');addChaos(150);stats.slip++;stats.tStun++;comboHit('ice')}
+tgIce.visible=frozenT>0;if(frozenT>0){frozenT-=dt;tg.rotation.x=0;tp.y=0}
+if(!masked&&stun<=0){const z=stinks.find(z=>Math.hypot(tp.x-z.x,tp.z-z.z)<z.r+1.5);if(z){const dx=tp.x-z.x,dz=tp.z-z.z,d=Math.hypot(dx,dz)+.01;tp.x+=dx/d*2.8*dt;tp.z+=dz/d*2.8*dt;path=[];wait=Math.max(wait,.4);if(now>tStinkT){tStinkT=now+3;talk(tb,'嗚…好臭！不要靠近那裡！',2.5)}push(tp,.35)}}
+if(rocketT>0){rocketT-=dt;if(stun<=0&&now>tSkid){tSkid=now+3;if(Math.random()<.45){stun=1.8;path=[];talk(tb,'哇啊！刹不住！',2);addChaos(60);stats.tStun++}}}
+for(let i=holes.length-1;i>=0;i--){const H=holes[i];
+if(now>H.t){props.forEach(o=>{if(o.lift){o.lift=false;o.mesh.position.y=0;o.mesh.rotation.y=0}});students.forEach(s=>{if(s.lifted){s.lifted=false;s.g.position.y=.3;s.g.rotation.x=-1.5;s.g.rotation.z=0}});tp.y=0;holes.splice(i,1);blast(new V(H.x,1,H.z),7,9);continue}
+burst(new V(H.x,1.5,H.z),[0xb060ff,0x7030c0,0x201040],4,3,2,.25,1,0,0);
+students.forEach(s=>{const p=s.g.position,dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz);if(d<11){s.mode='stun';s.t=5;s.path=[];s.lifted=true;p.x+=dx/(d+.1)*Math.min(3,d)*dt;p.z+=dz/(d+.1)*Math.min(3,d)*dt;p.y=Math.min(2.8,p.y+dt*1.6);s.g.rotation.z+=dt*7}});
+const dx=H.x-tp.x,dz=H.z-tp.z,d=Math.hypot(dx,dz);if(d<11){stun=Math.max(stun,5);path=[];tp.x+=dx/(d+.1)*Math.min(3,d)*dt;tp.z+=dz/(d+.1)*Math.min(3,d)*dt;tp.y=Math.min(2.8,tp.y+dt*1.6)}
+props.forEach(o=>{if(o.alive&&!o.perm&&Math.hypot(o.x-H.x,o.z-H.z)<11){o.lift=true;o.mesh.position.y=Math.min(3,o.mesh.position.y+dt*1.6);o.mesh.rotation.y+=dt*4}})}
+if(chaos>=3000&&!detDone&&!prS.on&&mode!=='sandbox'){detDone=true;summonPrincipal();prS.det=true;cast('🔎 訓導主任拿著金屬探測器走進教室！別帶著危險藥瓶靠近他')}
+if(prS.on&&prS.det&&now>detCd&&handDanger()&&Math.hypot(pr.position.x-C.position.x,pr.position.z-C.position.z)<3.5){detCd=now+6;sfx('alarm');susp+=30*suspMul;say('🚨 金屬探測器狂響！快輕按 F 把藥瓶塞給旁邊的同學！',3500)}}
+let aimT=false,goldP=0,goldTaken=false,goldT=0,maxCombo=0,bgmT=0,hbT=0,lastSusp=0,startT=0,ph1=false,demoT=0,finalPr=false;
+const CLUE={'氣爆':'易燃的火焰碰上飄散的氣體……','蒸氣爆炸':'火與冰一起登場時……','酸焰爆燃':'腐蝕性的液體遇到火苗……','酸蝕引爆':'酸液悄悄喚醒了炸藥……','泡沫火山':'噴發的泡沫底下藏著爆炸……','超級強酸':'酸多到瓶子都在冒煙……','遇水爆燃':'火系藥品遇上洗潔的泡沫……','煙火秀':'火花與亮粉攜手，教室開出花……','混沌反應':'三種性格迥異的藥水同室操戈……','催淚瓦斯':'兩種刺鼻的氣體在眼前交會……','發泡劑洪水':'泡沫配泡沫，教室要淹了……','煙霧彈':'冰冷的霧遇上任何一位來客……','遇水二次爆炸':'當暴躁的金屬遇見從天而降的水……','氫氣爆':'酸液吞下了金屬……','大象牙膏噴泉':'過氧的氣泡、碘離子，與洗潔的助攻……','閃光震撼彈':'金屬粉末、氧化劑與一點火種……','史萊姆沼澤':'黏答答的膠、硼的魔法與一點顏色……','臭味彈':'兩種「臭」的成分攜手……'};
+const STREAM={chain:'💥爆破狂人',quiet:'🥷影武者',ghost:'🥷影武者',popular:'🌀混亂大師',prankster:'🌀混亂大師',greed:'🌀混亂大師',lucky:'🌀混亂大師',boomup:'💥爆破狂人',vest:'💥爆破狂人',ninja:'🥷影武者',smooth:'🥷影武者',clone:'🥷影武者',intuition:'🌀混亂大師'};
+C0.push(['禁忌實驗原液',0xffd700,'gold',10]);TAGC.gold=0xffd700;TYN.gold='禁忌';
+const goldB=cyl(.1,.12,.32,0xffd700,-9.35,1.12,-6.6);goldB.material.emissive.setHex(0xaa8800);hitBox(.5,.5,.5,-9.35,1.15,-6.6,'gold');
+const dots=[];for(let i=0;i<26;i++){const m=new THREE.Mesh(sg,pm(0xffffff));m.scale.setScalar(.05);m.visible=false;S.add(m);dots.push(m)}
+const landR=new THREE.Mesh(new THREE.RingGeometry(.3,.45,24),new THREE.MeshBasicMaterial({color:0xff3030,side:THREE.DoubleSide}));landR.rotation.x=-Math.PI/2;landR.visible=false;S.add(landR);
+function updAim(){const on=aimT&&hand.length&&state==='play';dots.forEach(m=>m.visible=false);landR.visible=false;if(!on)return;
+const d=new V();C.getWorldDirection(d);const p=C.position.clone().addScaledVector(d,.5),v=d.clone().multiplyScalar(14).add(new V(0,2,0)),air=hand.length>=2&&allDis.size>=UNLOCK,h=.04;let t=0;
+for(let i=0;i<26;i++){v.y-=(spk==='lowg'?3:9.8)*h;p.addScaledVector(v,h);t+=h;if(p.y<=.1||Math.abs(p.x)>9.7||Math.abs(p.z)>9.7||p.y>4||(air&&t>.45))break;dots[i].position.copy(p);dots[i].visible=true}
+landR.position.set(Math.max(-9.5,Math.min(9.5,p.x)),.06,Math.max(-9.5,Math.min(9.5,p.z)));landR.visible=true;$('tip').textContent='[放開右鍵] 投擲'}
+function updCross(){const c=$('cross');let ic='',ring=-1;if(mDown&&aim<0&&!aimU&&!hand.length&&brokenNear())ring=Math.min(1,repP);else if(aimB&&!aimU)ic=hand.length?'😈':'🔥';else if(aim>=0||aimU)ic='👆';
+const key=ic+ring.toFixed(2);if(c.dataset.k===key)return;c.dataset.k=key;
+if(ring>=0){c.textContent='';c.style.cssText='width:34px;height:34px;margin:-17px;border-radius:50%;background:conic-gradient(#ffe14d '+ring*360+'deg,#fff4 0);border:2px solid #fff'}
+else if(ic){c.textContent=ic;c.style.cssText='width:auto;height:auto;margin:-14px;border:0;font-size:28px;line-height:1;background:none'}else{c.textContent='';c.style.cssText=''}}
+function demoFx(){const b=pick(benchProps),p=new V(b.x+(Math.random()-.5)*2,1,b.z-.5),r=Math.random();
+if(r<.4){burst(p,[0xffffff,0xffb020,0xff3b30],70,5,6,.25,1.4,-7);floatT('+500 蒸氣爆！',p,'#ffd23f')}
+else if(r<.75){for(let i=0;i<30;i++)P(new V(p.x,.4,p.z),pick([0xff4060,0xffd040,0x40d0ff,0x60ff80]),new V((Math.random()-.5)*1.2,8+Math.random()*3,(Math.random()-.5)*1.2),.4,1.6,-4,.5);floatT('大象牙膏噴泉！',p,'#7aff30')}
+else{const s=pick(students);if(s.mode!=='stun'){s.mode='stun';s.t=2;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'哇啊！',2);burst(new V(s.g.position.x,1,s.g.position.z),[0xffffff,0xffd040],30,3,4,.2,1,-6)}}}
+function updExtra5(dt){maxCombo=Math.max(maxCombo,comboN);updAim();updCross();$('vig').style.opacity=susp>80?(.35+.3*Math.sin(now*8)):0;
+if(susp>60&&now>hbT){hbT=now+Math.max(.35,1.1-(susp-60)/60);sfx('heart')}if(susp-lastSusp>12)sfx('hm');lastSusp=susp;
+if(now>bgmT){bgmT=now+(finalOn?.3:.55);sfx('note')}
+if(!ph1&&now-startT>30){ph1=true;tSpeed*=1.15;cast('🎭 中場：老師提高了警戒，場面開始失控')}
+if(finalOn&&!prS.on&&!finalPr){finalPr=true;summonPrincipal(true)}
+if(mDown&&aimU==='gold'&&hand.length<6&&!goldTaken){goldP+=dt;$('tip').textContent='取得禁忌原液… '+Math.round(goldP/2*100)+'%';if(now-lastSeen<.3)susp+=25*dt*suspMul;if(goldP>=(TAL.lucky?1:2)){goldP=0;goldTaken=true;goldB.visible=false;hand.push(48);say('✨ 你拿到了禁忌實驗原液！成功混出反應，分數 ×3',3500)}}else goldP=0}
+let boardCd=0,pourN=0,mod='',spdMul=1,maxFrac=0,certs=new Set();const victims=[],vents=[[-9,-9],[9,-9],[-9,9],[9,9]],MODN={blackout:'停電危機（開關失效，靠手電筒與夜光藥水）',hyper:'全班過動症（同學速度 ×2）',boom:'易燃易爆日（爆炸範圍 ×2）',devil:'魔鬼督學親臨（懷疑 ×2，嫁禍分數 ×3）'};
+try{certs=new Set(JSON.parse(localStorage.getItem('lab_cert')||'[]'))}catch(e){}
+C0.push(['沒氣的可樂罐',0xdd2222,'item',1],['遙控放屁墊',0x8bc34a,'item',1],['學霸的厚重參考書',0x1565c0,'item',1]);const COLA=C0.length-3,FART=C0.length-2,BOOK=C0.length-1;TAGC.item=0xffffff;TYN.item='道具';CLUE['笑氣擴散']='笑聲，順著管道傳遍了整間教室……';
+const BOARDX=tex(512,230,c=>{c.fillStyle='#f8f8f8';c.fillRect(0,0,512,230);c.strokeStyle='#888';c.lineWidth=8;c.strokeRect(0,0,512,230);c.fillStyle='#1a4a9a';c.font='bold 30px sans-serif';c.fillText('今日實驗步驟（已修改）',30,60);c.fillStyle='#d02020';c.font='bold 34px sans-serif';c.fillText('1. 取整瓶鈉金屬',30,120);c.fillText('2. 直接倒進水裡！',30,175)});
+vents.forEach(v=>box(1.1,.1,1.1,0x333840,v[0]*.96,3.95,v[1]*.96));
+box(.5,.06,.5,0x333333,7.2,.5,8.35);box(.5,.5,.06,0x333333,7.2,.8,8.1);cyl(.03,.03,.5,0x666666,7.2,.25,8.35);hitBox(.6,.9,.6,7.2,.5,8.35,'chair');
+S.add(C);const pSpot=new THREE.SpotLight(0xffffff,0,14,.5,.5);C.add(pSpot);pSpot.position.set(.2,-.1,0);C.add(pSpot.target);pSpot.target.position.set(0,0,-5);
+const ventNear=p=>vents.some(v=>Math.hypot(p.x-v[0],p.z-v[1])<3.2);
+function laughAll(t){students.forEach(s=>{if(s.mode!=='stun'){s.mode='stun';s.t=t;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,pick(['哈哈哈哈！','肚子好痛！']),3)}});stun=Math.max(stun,dr(t));path=[];talk(tb,'哈哈哈…不…不能笑…',3);stats.laugh++;addChaos(400);cast('😂 笑氣從四個出風口噴向全班！');comboHit('laugh')}
+function laughZone(p,r,t){students.forEach(s=>{if(s.mode!=='stun'&&Math.hypot(s.g.position.x-p.x,s.g.position.z-p.z)<r){s.mode='stun';s.t=t;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'哈哈哈哈！',2.5)}});addChaos(60)}
+function boardHack(){if(now<boardCd){say('黑板這局只能改一次');return}if(!envOk())return;boardCd=1e9;WB.material.map=BOARDX;WB.material.needsUpdate=true;setTimeout(()=>{if(WB.material.map===BOARDX){WB.material.map=WBorig;WB.material.needsUpdate=true}},40000);
+students.forEach(s=>{if(s.type==='snitch')victims.push({s,t:now+30})});if(gen.on)victims.push({s:null,t:now+30});say('✍ 你偷偷改了黑板上的實驗步驟…30 秒後有人會照著做',4000);comboHit('board')}
+function runVictims(){for(let i=victims.length-1;i>=0;i--){const v=victims[i];if(now<v.t)continue;victims.splice(i,1);if(v.s&&v.s.mode==='stun')continue;const g=v.s?v.s.g:gen.g,pos=new V(g.position.x,.5,g.position.z);
+talk(v.s?v.s.b:gen.b,'黑板上寫的，先倒金屬再加水！',2);const keep=hand;hand=[C0.findIndex(c=>c[0]==='鈉金屬'),C0.findIndex(c=>c[0]==='雙氧水')];npcPour=true;pour(pos);npcPour=false;hand=keep;
+talk(tb,'連基本常識都沒有！',3);susp=Math.max(0,susp-20);messes=messes.filter(m=>Math.hypot(m.p.x-pos.x,m.p.z-pos.z)>4);if(Math.hypot(C.position.x-pos.x,C.position.z-pos.z)<3&&!hand.includes(BOOK))susp+=15;addChaos(400);floatT('+400 照著黑板抄！',pos,'#7aff30');stats.board++}}
+function drawer(b){const side=aimPt&&aimPt.x<b.x?0:1,d=b.dr&&b.dr[side];if(!d)return;if(d.o){say('這個抽屜翻過了',1200);return}if(hand.length>=(allDis.size>=UNLOCK?6:4)){say('手上拿不下了');return}d.o=true;sfx('ding');if(d.i<0){say('抽屜裡只有一堆爛考卷…',1800);return}hand.push(d.i);say('🗃 你翻出了：'+C0[d.i][0]+'！',2500)}
+function chairFart(){const i=hand.indexOf(FART);if(i<0){say('老師的椅子（需要遙控放屁墊）');return}hand.splice(i,1);if(sneak())return;say('💨 你偷偷把放屁墊塞進老師的椅子…',3000);
+setTimeout(()=>{if(state!=='play')return;sfx('fart');stats.fart++;addChaos(500);cast('💨 老師一坐下——響徹全班的巨響！她羞憤衝出教室冷靜 10 秒');students.forEach(s=>{if(s.mode!=='stun'){s.mode='stun';s.t=3;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'哈哈哈哈哈！',3)}});
+tg.visible=false;tg.position.set(0,0,12);stun=Math.max(stun,dr(10));path=[];comboHit('fart');setTimeout(()=>{tg.visible=true;tg.position.set(0,0,8.8);needNext=true},10000)},4000)}
+function initRun(){const roll=()=>{const r=Math.random();return r<.4?(Math.random()*48)|0:r<.6?COLA:r<.75?FART:r<.9?BOOK:TAL.prankster?COLA:-1};benchProps.forEach(b=>{b.dr=[{i:roll(),o:false},{i:roll(),o:false}]});
+mod=(mode==='sandbox'||mode==='special')?'':pick(['blackout','hyper','boom','devil']);if(mod==='blackout')applyLights(false);if(mod==='hyper')spdMul=2;if(mod==='devil')suspMul*=2;if(mod)setTimeout(()=>cast('🃏 今日突發狀況：'+MODN[mod]),1500)}
+function updExtra6(dt){maxFrac=Math.max(maxFrac,destFrac());runVictims();students.forEach(s=>{if(s.ally>now&&now>(s.allyCd||0)&&stun<=0&&Math.hypot(tg.position.x-C.position.x,tg.position.z-C.position.z)<7){s.allyCd=now+8;talk(s.b,'老師！我有問題！',2.5);lure(s.g.position)}})}
+let ctrlN=0,envCd=0,cupN=0,dirN=0,pend='',blastLog=[],chainB=false;
+function dr(t){ctrlN++;if(ctrlN>=3){rage=true;say('😡 老師已經免疫這招，進入暴怒狀態！',3000);return 0}return ctrlN===2?t*.4:t}
+function envOk(){if(now<envCd){say('機關剛被用過，老師把插頭拔了／拉環鎖上了（冷卻中）',2500);return false}envCd=now+25;return true}
+function mkAlly(p){const s=students.filter(q=>q.mode!=='stun').sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0];if(s&&Math.hypot(s.g.position.x-p.x,s.g.position.z-p.z)<6){s.ally=now+(TAL.popular?60:30);talk(s.b,'老大，我幫你把風！',2.5)}}
+function demoChase(dt){const tp=tg.position;demoT2-=dt;if(demoT2<=0){demoT2=4;const q=pick(students);flee(q,tp,3);path=astar(tp.x,tp.z,q.g.position.x,q.g.position.z);talk(tb,'站住！別跑！',2)}
+if(path.length){const n=path[0],dx=n[0]-tp.x,dz=n[1]-tp.z,d=Math.hypot(dx,dz);if(d<.3)path.shift();else{tp.x+=dx/d*2.4*dt;tp.z+=dz/d*2.4*dt;yaw=Math.atan2(dx,dz);tg.rotation.y=yaw}push(tp,.35)}if(now>tb.e)tb.sp.visible=false}
+let demoT2=0;
+let spk='',db=0,qLure=0,perfMsg=false,wave=0,hazT=0;const haz=[],fl2=[],ex=[];
+function mkNpc(x,z,col){const g=new THREE.Group();cyl(.22,.26,.8,col,0,1,0,g);box(.14,.6,.16,0x333344,-.1,.3,0,g);box(.14,.6,.16,0x333344,.1,.3,0,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,10,10),M(0xf2c9a0));hd.position.y=1.55;g.add(hd);box(.3,.4,.03,0xffffff,0,1.1,.25,g);g.position.set(x,0,z);g.rotation.y=Math.PI;S.add(g);ex.push(g)}
+function mkHaz(x,z){const g=new THREE.Group();cyl(.22,.26,.8,0xffd400,0,1,0,g);box(.14,.6,.16,0xffd400,-.1,.3,0,g);box(.14,.6,.16,0xffd400,.1,.3,0,g);const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,10,10),M(0xffe14d));hd.position.y=1.55;g.add(hd);box(.3,.1,.06,0x222222,0,1.58,.15,g);g.position.set(x,0,z);S.add(g);return{g,down:0}}
+function hazDown(pos,r,t){haz.forEach(h=>{if(Math.hypot(h.g.position.x-pos.x,h.g.position.z-pos.z)<r&&h.down<=0){h.down=t;addChaos(800);floatT('+800 放倒處理員！',new V(h.g.position.x,2.2,h.g.position.z),'#ffd23f')}})}
+function updHaz(dt){hazT-=dt;if(hazT<=0){hazT=30;wave++;const n=Math.min(5,1+wave);for(let i=0;i<n;i++)haz.push(mkHaz((i-n/2)*.8,9.4));cast('☣ 第 '+wave+' 波生化處理員衝進教室！')}
+for(const h of haz){const p=h.g.position;if(h.down>0){h.down-=dt;h.g.rotation.x=-1.5;p.y=.3;if(h.down<=0){h.g.rotation.x=0;p.y=0}continue}
+const dx=C.position.x-p.x,dz=C.position.z-p.z,d=Math.hypot(dx,dz)+.01,sl=slimes.some(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r)?.5:1;p.x+=dx/d*2.3*sl*dt;p.z+=dz/d*2.3*sl*dt;h.g.rotation.y=Math.atan2(dx,dz);push(p,.3);if(d<1.4)susp+=70*dt;
+if(cartO.alive&&Math.hypot(cv.x,cv.z)>3&&Math.hypot(cartG.position.x-p.x,cartG.position.z-p.z)<1.2){h.down=6;addChaos(800);floatT('+800 撞倒處理員！',new V(p.x,2.2,p.z),'#ffd23f')}}}
+function lowgBlast(pos,r){const add=o=>fl2.push({o,t:3,T:3});students.forEach(s=>{if(Math.hypot(s.g.position.x-pos.x,s.g.position.z-pos.z)<r+2){s.mode='stun';s.t=4;s.path=[];add(s.g)}});if(Math.hypot(tg.position.x-pos.x,tg.position.z-pos.z)<r+2){stun=Math.max(stun,4);add(tg)}props.forEach(o=>{if(o.alive&&!o.perm&&Math.hypot(o.x-pos.x,o.z-pos.z)<r+2)add(o.mesh)})}
+function updLowg(dt){for(let i=fl2.length-1;i>=0;i--){const f=fl2[i];f.t-=dt;if(f.t<=0){f.o.position.y=0;f.o.rotation.z=0;fl2.splice(i,1);continue}f.o.position.y=3.2*Math.sin(Math.PI*(1-f.t/f.T));f.o.rotation.z+=dt*2.5}}
+function addProject(x,z,type){const g=new THREE.Group();g.position.set(x,.9,z);S.add(g);if(type===0){cyl(.05,.3,.4,0x8a4a2a,0,.2,0,g);cyl(.05,.05,.05,0xff4000,0,.42,0,g)}else if(type===1){cyl(.04,.04,.6,0x888888,0,.3,0,g);cyl(.14,.14,.1,0xcc8844,0,.62,0,g);box(.3,.05,.3,0x666666,0,.02,0,g)}else{cyl(.2,.2,.1,0x3388cc,0,.05,0,g);cyl(.03,.03,.3,0x66ccff,0,.25,0,g)}
+const o=prop(g,x,z,.4,.4,0xffaa00,false,1.1);o.proj=type;o.extra=true}
+function projBoom(o){const p=new V(o.x,.4,o.z);
+if(o.proj===0){slimes.push({x:o.x,z:o.z,r:3,t:now+20});burst(p,[0xff6a00,0xffd000],70,4,5,.25,1.5,-6);const m=stain(o.x,o.z,0xff5a00,1.5);m.material.opacity=.7;cast('🌋 火山模型炸開，岩漿黏液滿地')}
+else if(o.proj===1){students.forEach(s=>{if(Math.hypot(s.g.position.x-o.x,s.g.position.z-o.z)<5&&s.mode!=='stun'){s.mode='stun';s.t=3;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'麻麻麻！',2)}});burst(p,[0xffff80,0x80d0ff],60,3,4,.1,.8,-4);if(Math.hypot(tg.position.x-o.x,tg.position.z-o.z)<5&&stun<=0)stun=3;cast('⚡ 線圈放電塔漏電！附近的人觸電')}
+else{slips.push({x:o.x,z:o.z,r:4,t:now+20});burst(p,[0xffffff,0x66ccff],70,4,5,.3,1.6,-3,.5);cast('⛲ 化學噴泉失控，地板變得好滑')}
+floatT('+300 摧毀心血！',new V(o.x,1.6,o.z),'#ffd23f');addChaos(300)}
+function initSpecial(){if(mode!=='special')return;timeLeft={perfect:90,expo:120,hazmat:1e9,speed:100,glacier:120,slimeroom:120}[spk]||150;missions=[];
+if(spk==='inspect'){suspMul*=1.5;mkNpc(-3,9,0x556677);mkNpc(3,9,0x556677);cast('📋 督學坐在教室後方：別親手丟藥水！讓同學自己炸（混沌 ×3）')}
+if(spk==='quiet'){db=0;cast('🤫 絕對安靜：聲響會讓分貝計爆表。用笑氣、安眠藥無聲放倒全班')}
+if(spk==='perfect')cast('🕵 前 60 秒盡情破壞（目標 5000），最後 30 秒滅跡！');
+if(spk==='neon'){mod='blackout';applyLights(false);cast('🌌 停電夜：藥水會發光，老師的手電筒背面是盲區')}
+if(spk==='gas'){mod='boom';[[-1.4,-1],[1.4,-1],[-1.4,3.5],[1.4,3.5],[0,-6]].forEach(a=>addBarrel(a[0],a[1],true));cast('⛽ 瓦斯外洩：任何火花都是雙倍爆炸，老師會忙著滅火')}
+if(spk==='lowg')cast('🌙 低重力：投擲飄得更遠，爆炸把一切炸上天');
+if(spk==='expo'){benchProps.forEach((b,i)=>{addProject(b.x-1,b.z+.35,i%3);if(i<4)addProject(b.x+1,b.z+.35,(i+1)%3)});cast('🏆 科展評審日：2 分鐘內摧毀全部 10 座作品')}
+if(spk==='speed'){spdMul=2;tSpeed=2.4;cast('⚡ 極速課堂：全部人都變 2 倍速！')}
+if(spk==='glacier'){[[-4.5,-1.5],[4.5,-1.5],[0,-5],[0,4],[-7,3],[7,3]].forEach(a=>{ices.push({x:a[0],z:a[1],r:3,t:now+70});const m=stain(a[0],a[1],0xbff4ff,3);m.material.opacity=.5});cast('🧊 冰河時期：讓老師滑倒 5 次')}
+if(spk==='slimeroom'){[[-4.5,-1.5],[4.5,-1.5],[0,-5],[0,4],[-7,3],[7,3]].forEach(a=>{slimes.push({x:a[0],z:a[1],r:3.2,t:now+90});const m=stain(a[0],a[1],0x6fe04a,3.2);m.material.opacity=.6});cast('🟢 史萊姆實驗室：讓老師昏倒 3 次')}
+if(spk==='bounty'){rage=true;suspMul*=1.5;cast('💰 懸賞追殺令：老師從一開始就暴怒！')}
+if(spk==='boss'){summonPrincipal(true);inspectUntil=1e9;cast('🎩 校長整局駐場：用大象牙膏或史萊姆命中他！')}
+if(spk==='mixology')cast('🍸 調酒大賽：150 秒內發現 8 種配方');
+if(spk==='framed')cast('🕵 栽貼大師：成功嫁禍 3 次（改黑板、偷下藥）');
+if(spk==='hazmat'){hazT=4;cast('☣ 生化防護隊來了！每 30 秒一波，撐越久越高分')}}
+function updSpecial(dt){const tp=tg.position;
+if(caught>=3)return endGame('📢 全校廣播公開處刑',spk==='hazmat'?'你撐過了 '+wave+' 波防護隊':'你被抓到三次了…',spk==='hazmat');
+if(spk==='quiet'){db=Math.max(0,db-14*dt);if(db>=100){rage=true;susp+=12*dt*suspMul;if(now>qLure){qLure=now+2;lure(C.position)}}if(students.filter(s=>s.mode==='stun').length>=10&&db<100)return endGame('🤫 完美的寂靜','無聲放倒全班，老師毫無察覺！',true)}
+if(spk==='perfect'){if(timeLeft<=30&&!perfMsg){perfMsg=true;cast('🧹 滅跡階段！長按 F 滅火、長按左鍵修桌子，越乾淨倍率越高')}
+if(timeLeft<=0){const cl=Math.max(0,1-destFrac()-(em.some(e=>e.fire&&e.t>0)?.2:0)),m=1+1.5*cl;chaos=Math.round(chaos*m);return endGame('🕵 完美犯罪結算','現場乾淨度倍率 ×'+m.toFixed(1),chaos>=5000)}return}
+if(spk==='gas'&&stun<=0){const fe=em.find(e=>e.fire&&e.t>.5);if(fe){if(Math.hypot(tp.x-fe.p.x,tp.z-fe.p.z)<3){fe.t=0;talk(tb,'我來滅火！',2)}else if(!luring){luring=true;needNext=false;path=astar(tp.x,tp.z,fe.p.x,fe.p.z)}}}
+if(spk==='lowg')updLowg(dt);if(spk==='hazmat')updHaz(dt);
+if(spk==='expo'&&props.filter(o=>o.proj!==undefined&&!o.alive).length>=10)return endGame('🏆 摧毀心血','10 座科展作品全數報銷！',true);
+const W={glacier:()=>stats.slip>=5,slimeroom:()=>stats.tStun>=3,boss:()=>stats.principalHit>0,mixology:()=>dis.size>=8,framed:()=>framed>=3};if(W[spk]&&W[spk]())return endGame('🎯 目標達成','任務完成！',true);const G={inspect:2500,neon:3000,gas:4000,lowg:3500,speed:3000,bounty:4000};if(G[spk]&&chaos>=G[spk])return endGame('🎯 目標達成','混沌值達標！',true);
+if(spk!=='hazmat'&&timeLeft<=0)endGame('🔔 時間到','沒能達成關卡目標…',false)}
+function showSpecials(){$('ov').innerHTML='<h1>⭐ 特殊關卡</h1><div class="cards">'+[['inspect','🕴','公開觀摩課：督學突襲','★★★★☆','別親手丟藥！讓同學自己炸（×3）'],['quiet','🤫','期末大考：絕對安靜','★★★★☆','聲響爆表老師會衝刺，無聲放倒全班'],['perfect','🕵','完美犯罪：下課鐘響前','★★★☆☆','前 60 秒破壞，後 30 秒滅跡'],['neon','🌌','停電夜自習：霓虹生化夜','★★★☆☆','全黑，藥水發光，老師手電筒有盲區'],['gas','⛽','高壓瓦斯外洩：一點就著','★★★★☆','雙倍爆炸，老師忙著滅火'],['lowg','🌙','低重力物理實驗日','★★☆☆☆','爆炸把一切炸上天慢動作旋轉'],['expo','🏆','全國科展評審日','★★★☆☆','2 分鐘摧毀 10 座作品'],['hazmat','☣','生化危機：防護隊圍剿','★★★★★','無盡生存，每 30 秒一波'],['speed','⚡','極速課堂','★★★☆☆','同學與老師都變 2 倍速，100 秒衝 3000'],['glacier','🧊','冰河時期','★★★☆☆','滿地冰面，讓老師滑倒 5 次'],['slimeroom','🟢','史萊姆實驗室','★★☆☆☆','滿地黏液，讓老師昏倒 3 次'],['bounty','💰','懸賞追殺令','★★★★☆','老師從一開始就暴怒，衝 4000'],['boss','🎩','校長突襲戰','★★★★★','校長整局駐場，用泡沫或黏液命中他'],['mixology','🍸','調酒大賽','★★☆☆☆','150 秒內發現 8 種配方'],['framed','🕵','栽贓大師','★★★★☆','成功嫁禍 3 次']].map(c=>'<button class="card" data-m="special" data-l="1" data-sp="'+c[0]+'"><div style="font-size:34px">'+c[1]+'</div><b>'+c[2]+'</b><div style="color:#c0392b">'+c[3]+'</div><div style="font-size:12px">'+c[4]+'</div></button>').join('')+'</div><div id="menu"><button id="sback">返回</button></div>';
+document.querySelectorAll('#ov [data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();startGame(b.dataset.m,+b.dataset.l||1,b.dataset.sp)});$('sback').onclick=e=>{e.stopPropagation();showModes()}}
+let doorArm=0;hitBox(1.8,2.6,.4,0,1.3,9.6,'door');
+function leaveDoor(){if(now>doorArm){doorArm=now+3;say('🚪 再按一次左鍵確認離開教室（本局成績不計）',3000);return}
+doorArm=0;try{document.exitPointerLock()}catch(e){}resetWorld();state='ready';showHud(false);$('cmb').innerHTML='';$('ov').style.display='flex';$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}
+function autoRepair(){props.forEach(o=>{if(!o.alive&&!o.perm&&o.proj===undefined&&now-(o.dt||0)>25){o.alive=true;o.mesh.visible=true;o.burn=0;dirty=true;floatT('🔧 自動修復',new V(o.x,1.4,o.z),'#7aff30')}});glass.forEach(m=>{if(!m.visible&&now-(m.dt||0)>30)m.visible=true})}
+const MLINES=['嗨！我是椰椰，點我可以換一句話～','自然界中最堅固的不是任何網狀共價鍵，而是這遊戲中的牆壁。','鑽石是碳原子的網狀共價鍵晶體，非常硬，但很脆，用榔頭敲一下就會裂開。','水在 4°C 時密度最大，所以湖面結冰後，底下的魚還能活下來。','鈉遇水會產生氫氣並放熱，所以才會「遇水爆燃」。現實中請交給專業人員！','液態氮約 −196°C，會一直沸騰蒸發。它是超低溫液體，不是冰喔。','乾冰是固態二氧化碳，常壓下會直接升華成氣體，不會先變成水。','大象牙膏的原理：雙氧水被催化劑快速分解，產生大量氧氣把泡沫撐大。','火焰也有顏色：鈉是黃色，銅偏藍綠，鍶偏紅，煙火就是這樣調色的。','鎂燃燒時的白光非常刺眼，現實中千萬別直視。','酸鹼中和會生成鹽和水，例如鹽酸加氫氧化鈉，會得到食鹽水。','pH 值每差 1，氫離子濃度就差 10 倍。','王水是濃鹽酸和濃硝酸約 3：1 的混合物，連金都能溶解，名字真的很霸氣。','氫氟酸能腐蝕玻璃，所以不能裝在玻璃瓶裡，要用塑膠容器。','臭雞蛋味來自硫化氫，但濃度太高時鼻子反而會聞不到，更危險。','笑氣是一氧化二氮，醫療上會用來減輕疼痛，不是用來玩的。','氫氣是最輕的氣體，和氧氣混合後遇到火花就會爆炸。','門得列夫整理週期表時，還預測了當時沒人發現的元素，後來真的找到了。','人體大約有六成是水，所以被泡沫淹過的你，也有六成是水。','閃電的溫度可高達約 30000°C，比太陽表面還熱。','聲音在空氣中每秒約 340 公尺，所以你會先看到閃光，才聽到爆炸聲。','月球的重力大約是地球的六分之一，在那邊丟藥水可以丟很遠。','過錳酸鉀溶在水裡是紫紅色，濃度越低顏色越淡。','現實的實驗室一定要戴護目鏡，這不是遊戲設定，是真的。','小提示：瓶蓋橘紅是火系、綠色是酸系、藍色是氣冰系。','小提示：酸加金屬是氫氣爆，火加冰是蒸氣爆炸，先從這兩個開始試。','小提示：按住右鍵會顯示拋物線和落點，放開才丟出去。','小提示：F 輕按會丟掉手上的藥水，長按才是滅火器。','小提示：對準壞掉的桌子長按左鍵可以修理，老師的懷疑也會下降。','小提示：被毀壞的東西 25 秒後會自動修好，所以放心炸。','老師頭像越來越紅就是越來越危險：🙂 → 🤨 → 😡 → 🤬。','想離開教室？對準南牆的門，連按兩次左鍵。','紅頭帶愛告狀、黃頭帶愛圍觀、藍頭帶最膽小，利用他們的個性吧。','禁忌實驗原液藏在西牆水槽檯最裡面，要長按左鍵 2 秒才拿得到。','對準老師的保溫杯按 E 可以偷偷加料，但她第二次就會起戒心。','液態氮倒在地上會結冰，老師一踩到就會滑倒。','對準牆上的開關按左鍵可以關燈，夜光藥水會在黑暗中發光。','圖鑑裡的謎語線索，其實就是配方的提示喔。','本椰子認真統計：90% 的爆炸發生前，都有人說「應該不會有事吧」。（編的）','我是椰子，不是藥水，請不要把我倒進燒杯。','這間教室的天花板被炸了無數次都沒事，建商到底是誰？','椰子水很好喝，但請不要加過錳酸鉀。'];
+let mIdx=0;
+function sayM(){let i;do{i=(Math.random()*MLINES.length)|0}while(i===mIdx&&MLINES.length>1);mIdx=i;const b=$('mbub');b.textContent=MLINES[i];b.style.opacity=1}
+$('mascot').onclick=e=>{e.stopPropagation();sayM()};setInterval(()=>{if($('mascot').style.display!=='none')sayM()},7500);sayM();
+function showHow(){$('ov').innerHTML='<h1>❓ 玩法說明</h1><div style="text-align:left;font-size:14px;max-height:56vh;overflow:auto;width:100%;line-height:1.7"><b>🎯 目標</b>：趁老師沒抓到你，把教室搞得天翻地覆！任務模式完成 3 個惡作劇任務，限時模式衝混沌值，特殊關卡各有自己的目標。被老師抓到 3 次就結束。<br><br><b>🖱 四個按鍵</b><br>・<b>左鍵</b>：對準藥櫃拿藥、手上有藥時倒出、對準開關關燈、對準講台麥克風廣播；空手對準壞掉的桌子「長按」修理。<br>・<b>右鍵</b>：按住會顯示拋物線，放開才投擲；雙手都有藥且圖鑑夠多時是空中混合投擲。<br>・<b>E</b>：偷雞摸狗——對準桌子偷下藥或擰瓦斯、翻抽屜，還能改黑板、加料保溫杯、拉淋浴拉環、偷換投影片。<br>・<b>F</b>：長按是滅火器，輕按是丟掉手上的藥（旁邊有同學還能栽贓）。<br>準心對準東西時，旁邊才會出現提示。<br><br><b>🧪 藥品與配方</b>：櫃子有 48 種藥品，瓶蓋橘紅＝火系、綠＝酸系、藍＝氣冰系。一次可拿 4 瓶（解鎖後 6 瓶），混在一起倒出會有反應，例如酸＋金屬、火＋冰，還有隱藏的三元終極配方。圖鑑裡有謎語線索。<br><br><b>👩‍🏫 老師與懷疑值</b>：老師看到現場或你的可疑動作，頭像會從 🙂 變成 🤬，滿格就被抓。你可以修理現場、滅火來降低懷疑，或讓同學背黑鍋。<br><br><b>🎒 同學</b>：藍頭帶最膽小、黃頭帶愛圍觀（會擋住老師視線）、紅頭帶愛告狀、紫頭帶是資優生（期末考才出現）。<br><br><b>🔥 其他</b>：連續觸發不同事件會累積連擊倍率；最後 30 秒混沌值 ×2；被毀壞的東西 25 秒後自動修復；想離開教室就對準南牆的門連按兩次左鍵。</div><div id="menu"><button id="hback">返回</button></div>';$('hback').onclick=e=>{e.stopPropagation();$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}}
+function resetWorld(){props.forEach(o=>{o.alive=true;o.mesh.visible=true;o.burn=0;o.taint=null;if(o.lift){o.lift=false;o.mesh.position.y=0;o.mesh.rotation.y=0}});for(let i=props.length-1;i>=0;i--)if(props[i].extra){S.remove(props[i].mesh);props.splice(i,1)}
+glass.forEach(m=>m.visible=true);stains.forEach(m=>S.remove(m));stains.length=0;ps.forEach(p=>S.remove(p.m));ps.length=0;em.length=0;rings.forEach(r=>S.remove(r.m));rings.length=0;pj.forEach(q=>S.remove(q.m));pj.length=0;slips.length=smokes.length=leaks.length=0;
+students.forEach((s,i)=>{s.g.position.set(s.spot[0],0,s.spot[1]);s.g.rotation.x=0;s.mode='work';s.t=3+i;s.path=[];s.carry=false;s.noWander=false;s.b.sp.visible=false});
+tg.position.set(0,0,-6);tg.rotation.x=0;stun=0;path=[];luring=false;needNext=true;wait=1;susp=0;messes=[];hand=[];C.position.set(0,1.6,8.5);yw=0;pt=0;vx=vz=0;
+cat.position.set(-6.5,0,8.5);ct.path=[];prS.on=false;pr.visible=false;
+Object.keys(stats).forEach(k=>stats[k]=0);chaos=dmg=caught=framed=maxSusp=0;dis.clear();rage=false;alarm=0;wetT=0;slow=0;ended=false;lastSeen=-99;prCalled=false;
+fireMul=1;tSpeed=1.6;tRange=13;suspMul=1;snM=1;slippery=false;daily=-1;timeLeft=180;msCache='';$('alm').style.opacity=0;haz.forEach(h=>S.remove(h.g));haz.length=0;wave=0;hazT=0;fl2.length=0;ex.forEach(g=>S.remove(g));ex.length=0;db=0;qLure=0;perfMsg=false;applyLights(true);ctrlN=0;envCd=0;cupN=0;dirN=0;blastLog=[];chainB=false;boardCd=0;mod='';spdMul=1;victims.length=0;pourN=0;maxFrac=0;goldTaken=false;goldB.visible=true;goldP=0;ph1=false;finalPr=false;startT=now;maxCombo=0;aimT=false;ices.length=0;stinks.length=0;holes.length=0;frozenT=0;rocketT=0;bellT=0;goldT=0;detDone=false;cloneUsed=0;cupCd=0;tSlide=null;prS.det=false;tgIce.visible=false;students.forEach(s=>{s.ice.visible=false;s.slide=null;s.lifted=false;s.g.rotation.z=0});comboN=0;comboT=-99;dirT=0;fT=0;fDown=false;mDown=false;repP=0;panelOn=true;quakeT=0;balls.forEach(b=>S.remove(b.m));balls.length=0;floats.forEach(f=>f.d.remove());floats.length=0;finalOn=false;finalMsg=false;redeem=0;accidentT=0;inspDone=false;inspectUntil=0;smoothUsed=false;pStun=0;projT=0;redT=0;showerT=0;showerCd=0;cartG.position.set(-1.2,0,.5);cartO.x=-1.2;cartO.z=.5;cv.x=cv.z=0;cartLast={x:-1.2,z:.5};gen.on=false;gen.g.visible=false;gen.stun=0;gen.path=[];gen.tgt=null;WB.material.map=WBorig;WB.material.needsUpdate=true;masked=false;tgMask.visible=false;dmgNT=0;slimes.length=0;noiseMask=0;podCool=0;blindUntil=0;blindT=0;students.forEach(s=>{s.sc=0;s.dc=0;s.tc=0;s.sl=1});dirty=true}
+function startGame(m,l,sp0){spk=sp0||'';resetWorld();mode=m;lvl=l;missions=[];
+if(m==='daily'){daily=Math.floor(Date.now()/864e5)%4;lvl=1}
+if(m==='mission'||m==='daily')missions=MP.map(q=>({t:q[0],f:q[1],done:false})).sort(()=>Math.random()-.5).slice(0,3);
+if(lvl===2){fireMul=1.5;[[1.4,9.3],[-1.4,9.3],[8.7,2.2]].forEach(a=>addBarrel(a[0],a[1],true))}
+if(lvl===3){gen.on=true;gen.g.visible=true;gen.g.position.set(-2,0,-6.5);tSpeed=2.2;tRange=16;suspMul=1.3;snM=2;students.forEach(s=>s.noWander=true)}
+if(daily===1)slippery=true;if(daily===2)tSpeed=2.4;
+timeLeft=m==='timed'?180:300;dirT=now+45;if(allDis.size>=NREC)unlockBH();setTimeout(()=>say('🔧 被毀壞的東西 25 秒後會自動修復　🚪 想離開時，對準南牆的門按左鍵',5000),4000);initRun();initSpecial();showHud(true);state='play';$('ov').style.display='none';if(daily===0)applyLights(false);try{R.domElement.requestPointerLock()}catch(e){}
+say(m==='timed'?'⏱ 3 分鐘內製造最多混沌！':m==='sandbox'?'🧪 沙盒模式：老師抓不到你':lvl===3?'📝 期末考試！老師更嚴格、同學更愛告狀':lvl===2?'🔥 有機化學實驗室：易燃物更多':'完成 3 個惡作劇任務，別被抓 3 次',3500)}
+function endGame(title,sub,win){if(ended)return;ended=true;state='over';showHud(false);$('cmb').innerHTML='';try{document.exitPointerLock()}catch(e){}
+bank+=chaos;saveT();const rate=chaos>=3500?'S':chaos>=2200?'A':chaos>=1200?'B':'C',stamp={S:'諾貝爾破壞獎',A:'校園頭號通緝犯',B:'問題學生',C:'調皮搗蛋'}[rate],T=[];
+if(stats.tox>=6)T.push('☠ 絕命毒師');if(stats.fire>=10)T.push('🔥 縱火狂魔');if(maxSusp<35)T.push('🥷 影武者');if(stats.ext+stats.rep>=6&&dmg<=3)T.push('🎓 模範生？');if(stats.blast>=8)T.push('💥 爆破專家');if(framed>=2)T.push('🎭 嫁禍大師');if(stats.slip>=2)T.push('🧼 滑倒製造機');if(stats.principalHit)T.push('🏅 校長的特別關照');const CERT=[];if(pourN===0&&chaos>=3500)CERT.push('🕊 和平主義者的噩夢');if(stats.slip>0&&stats.tShock>0&&stats.laugh>0&&stats.cupSleep+stats.cupRocket>0)CERT.push('⏳ 時間管理大師');if(maxFrac>=.5&&destFrac()<=.1&&chaos>=2200&&stats.rep>=3)CERT.push('🧹 清潔工的救星');CERT.forEach(c=>certs.add(c));try{localStorage.setItem('lab_cert',JSON.stringify([...certs]))}catch(e){}try{const bb=bounty();if(bb>(+localStorage.getItem('lab_bounty')||0))localStorage.setItem('lab_bounty',bb);const tt=CERT[0]||T[0];if(tt)localStorage.setItem('lab_title',tt)}catch(e){}
+const hl=[];if(framed)hl.push('成功嫁禍給 '+framed+' 名無辜同學');if(stats.slip)hl.push('讓老師或主任滑倒 '+stats.slip+' 次');if(stats.strike)hl.push('保齡球式連環滑倒 '+stats.strike+' 次');if(stats.barrels)hl.push('引爆 '+stats.barrels+' 個廢液桶');if(stats.elephant)hl.push('用大象牙膏把老師黏在牆上');if(stats.flash)hl.push('閃光震撼彈致盲全班');if(stats.slime)hl.push('把教室變成史萊姆沼澤');if(stats.tear)hl.push('施放催淚瓦斯 '+stats.tear+' 次');if(stats.win)hl.push('震碎玻璃窗 '+stats.win+' 面');if(stats.cartBoom)hl.push('推車炸彈 '+stats.cartBoom+' 次');if(stats.principalHit)hl.push('《校長的特別關照》');if(stats.genBlock)hl.push('被資優生識破下藥 '+stats.genBlock+' 次');if(!hl.length)hl.push('尚無特別事蹟');
+const money='NT$ '+dmgNT.toLocaleString(),rpt='【校園日報】'+headline()+'\n通緝懸賞金：NT$ '+bounty().toLocaleString()+'\n最高連擊 '+maxCombo+'｜毀損公物：'+money+'\n來挑戰我的分數吧！'+'\n事蹟：'+hl.slice(0,3).join('、')+'\n評級：'+rate+'（'+stamp+'）\n混沌值 '+chaos+'｜被抓 '+caught+' 次';
+$('ov').innerHTML='<h1>'+title+'</h1><div>'+sub+'　（混沌存款 '+bank+'，可到主選單買天賦）</div><div style="background:#fffdf2;color:#222;padding:14px 18px;border:3px double #a33;max-width:520px;text-align:left;position:relative;margin:8px;line-height:1.6"><div style="text-align:center;font-weight:900;font-size:20px;border-bottom:3px double #222">📰 校園日報・號外</div><div style="font-size:18px;font-weight:bold;margin:4px 0">'+headline()+'</div><b style="font-size:16px">🏫 學校懲處通知單</b><br>通緝懸賞金：NT$ '+bounty().toLocaleString()+'<br>最高連擊 '+maxCombo+'（'+RK[Math.min(5,Math.floor((Math.max(1,maxCombo)-1)/2))]+'）<br>學生：搗蛋同學　事由：實驗室事故<br><b>毀損公物：'+money+'</b><br>最荒謬事蹟：<br>'+hl.slice(0,3).map(x=>'・'+x).join('<br>')+'<br>混沌值 '+chaos+'　毀損 '+dmg+' 件　被抓 '+caught+' 次<br>反應圖鑑 本局 '+dis.size+'/'+NREC+'（累計 '+allDis.size+'/'+NREC+'）<div style="position:absolute;right:10px;bottom:8px;border:4px solid #d33;color:#d33;padding:2px 10px;font-size:20px;font-weight:bold;transform:rotate(-10deg);background:#fffdf2e0">'+rate+'｜'+stamp+'</div></div><div>'+(T.join('　')||'（尚無稱號）')+'</div>'+(CERT.length?'<div style="border:3px double #d4a000;background:#fff3b0;padding:6px;margin:4px">🏆 金色獎狀：'+CERT.join('　')+'</div>':'')+'<div style="margin:6px 0">'+missions.map(m=>(m.done?'✅ ':'⬜ ')+m.t).join('<br>')+'</div><div id="menu"><button id="e1">再玩一次</button>'+(win&&mode==='mission'&&lvl<3?'<button id="e2">下一關</button>':'')+'<button id="e4">複製戰績／挑戰我的分數</button><button id="e3">回主選單</button></div>';
+$('ov').style.display='flex';$('e1').onclick=e=>{e.stopPropagation();startGame(mode,lvl,spk)};if($('e2'))$('e2').onclick=e=>{e.stopPropagation();startGame('mission',lvl+1)};
+$('e4').onclick=e=>{e.stopPropagation();const b=e.target;try{navigator.clipboard.writeText(rpt).then(()=>b.textContent='已複製！',()=>b.textContent='請直接截圖分享')}catch(x){b.textContent='請直接截圖分享'}};
+$('e3').onclick=e=>{e.stopPropagation();$('ov').innerHTML=MENU_HTML;wireMenu();setDm()}}
+
+function sfx(k,m=1){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+if(['ding','whistle','hm','heart','note','glug','fart'].includes(k)){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const cf={ding:['sine',1320,0,.12,.15],whistle:['sine',1400,300,.5,.1],hm:['square',420,540,.18,.05],heart:['sine',70,45,.18,.25],note:['triangle',[262,294,330,392,440][(Math.random()*5)|0],0,.2,.025],glug:['sine',200+Math.random()*200,400,.12,.08],fart:['sawtooth',150,60,.7,.18]}[k];
+o.type=cf[0];o.frequency.setValueAtTime(cf[1],t);if(cf[2])o.frequency.exponentialRampToValueAtTime(cf[2],t+cf[3]);g.gain.setValueAtTime(cf[4],t);g.gain.exponentialRampToValueAtTime(.001,t+cf[3]);o.start(t);o.stop(t+cf[3]+.02);if(k==='glug')for(let q=1;q<4;q++){const o2=AC.createOscillator(),g2=AC.createGain();o2.connect(g2);g2.connect(AC.destination);o2.frequency.setValueAtTime(200+Math.random()*300,t+q*.1);g2.gain.setValueAtTime(.06,t+q*.1);g2.gain.exponentialRampToValueAtTime(.001,t+q*.1+.1);o2.start(t+q*.1);o2.stop(t+q*.1+.12)}return}
+if(k==='tick'){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1300;g.gain.value=.03;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.05);return}if(k==='alarm'){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(900,t);o.frequency.setValueAtTime(600,t+.25);g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.5);return}
+if(k==='squish'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(80,t+.14);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18);return}const B=k==='boom',n=AC.sampleRate*(B?1.3:.4)|0,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type=B?'lowpass':'highpass';f.frequency.value=B?250+m*60:2500;const g=AC.createGain();g.gain.value=B?Math.min(1,.3+m*.08):.12;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t)}catch(e){}}
+function fireAlarm(){if(alarm>0)return;alarm=14;prCalled=false;stain(0,0,0x6aa8ff,8.5).material.opacity=.22;news('火警警報響起，全班撤離中');say('🚨 火災警報！灑水系統啟動',3000);students.forEach(s=>{if(s.mode!=='stun'){s.idleT=12;goTo(s,(Math.random()-.5)*2,8.8,'idle',4);talk(s.b,pick(['火災警報！','快撤離！','大家出去！']),2.5)}})}
+function throwHand(air){if(spk==='inspect'&&hand.length&&state==='play'){susp+=40*suspMul;say('督學看見你親手丟藥水了！懷疑 +40',2500)}if(state!=='play'||!hand.length)return;if(air&&allDis.size<UNLOCK){say('隱藏配方解鎖達 '+UNLOCK+' 種才能使用空中混合投擲（目前 '+allDis.size+'）');return}const d=new V();C.getWorldDirection(d);const m=new THREE.Mesh(sg,pm(C0[hand[0]][1]));m.scale.setScalar(.12);m.position.copy(C.position).addScaledVector(d,.5);S.add(m);pj.push({m,v:d.multiplyScalar(14).add(new V(0,2,0)),h:hand.slice(),air:air?.45:0,wob:hand.includes(COLA)});hand=[];sfx('fizz')}
+function updPj(dt){for(let i=pj.length-1;i>=0;i--){const q=pj[i],p=q.m.position;q.v.y-=(spk==='lowg'?3:9.8)*dt;if(q.wob){q.v.x+=(Math.random()-.5)*60*dt;q.v.z+=(Math.random()-.5)*60*dt}p.addScaledVector(q.v,dt);
+let hit=p.y<=.1||Math.abs(p.x)>9.7||Math.abs(p.z)>9.7||p.y>4;if(q.air){q.air-=dt;if(q.air<=0)hit=true}
+if(!hit)for(const o of props){if(o.alive&&Math.abs(p.x-o.x)<o.hw&&Math.abs(p.z-o.z)<o.hd&&p.y<(o.perm?2.6:o.y+.25)){if(o.cart){cv.x+=q.v.x*.3;cv.z+=q.v.z*.3}hit=true;break}}
+if(!hit)for(const s of students){if(s.mode!=='stun'&&Math.hypot(s.g.position.x-p.x,s.g.position.z-p.z)<.5&&p.y<1.9){hit=true;s.mode='stun';s.t=2.5;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'哎唷！誰丟的？',2);break}}
+if(hit){const pos=p.clone();pos.x=Math.max(-9.5,Math.min(9.5,pos.x));pos.z=Math.max(-9.5,Math.min(9.5,pos.z));pos.y=Math.max(.1,pos.y);S.remove(q.m);pj.splice(i,1);const keep=hand;hand=q.h;pour(pos);hand=keep}}}
+function toggleLights(){if(state!=='play')return;if(mod==='blackout'){say('停電了！開關沒有反應');return}lightsOn=!lightsOn;const c=lightsOn?0xdfeef5:0x0b0f18;HL.intensity=lightsOn?1.05:.22;dl.intensity=lightsOn?.55:.08;S.background=new THREE.Color(c);S.fog.color.set(c);LM.color.set(lightsOn?0xffffff:0x222222);say(lightsOn?'💡 燈開了':'🌑 你把燈關了');students.forEach(s=>{if(Math.random()<.5&&s.mode!=='stun')talk(s.b,pick(lightsOn?['終於亮了','誰開的？']:['誰關燈！','好暗啊…','哇啊！']),2)})}
+function extinguish(){if(state!=='play'||now<extCool)return;extCool=now+.2;rc.setFromCamera({x:0,y:0},C);rc.far=12;const h=rc.intersectObjects(targets.filter(vis));
+const p=h.length?h[0].point.clone():C.position.clone().add(new V(-Math.sin(yw)*3,-1.2,-Math.cos(yw)*3));p.y=Math.max(p.y,.3);
+burst(p,[0xffffff,0xdde8ee],60,2.5,2,.25,1.5,-1,.5);em.forEach(e=>{if(e.fire&&Math.hypot(e.p.x-p.x,e.p.z-p.z)<4){if(e.acc&&e.t>.5)redeem|=1;e.t=0}});stats.ext++;mkAlly(p);checkRedeem();messes=messes.filter(m=>Math.hypot(m.p.x-p.x,m.p.z-p.z)>4);sfx('fizz');say('🧯 滅火！',800)}
+function say(t,ms=2200){$('msg').textContent=t;clearTimeout(say.h);say.h=setTimeout(()=>$('msg').textContent='',ms)}
+function lure(p){if(stun>0||now<noiseMask||stinks.some(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r))return;tgtT=6;luring=true;needNext=false;path=astar(tg.position.x,tg.position.z,p.x,p.z);if(now>tbCool){talk(tb,pick(['什麼聲音？','那邊怎麼了？']),2);tbCool=now+4}}
+function kill(o){if(!o.alive||o.perm)return;o.alive=false;o.dt=now;dmg++;addChaos(o.barrel?40:o.solid?25:10);dmgNT+=o.barrel?15000:o.hw>2?85000:o.solid?1500:800;if(o.barrel){stats.barrels++;comboHit('barrel')}if(o.proj!==undefined)projBoom(o);if(o.cart){stats.cartBoom++;setTimeout(()=>{chainB=true;blast(new V(o.x,.5,o.z),3,3.5);chainB=false},250)}if(o.barrel)setTimeout(()=>{chainB=true;blast(new V(o.x,.6,o.z),spk==='gas'?6:4.5,spk==='gas'?7:5.5);chainB=false},250);o.mesh.visible=false;dirty=true;burst(new V(o.x,o.y,o.z),[o.col,0x444444,0x8a6a4a],18,3,4,.14,3,-9);messes.push({p:new V(o.x,0,o.z),t:now})}
+function stain(x,z,col,r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,18),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6}));m.rotation.x=-Math.PI/2;m.position.set(x,.02+Math.random()*.01,z);S.add(m);stains.push(m);return m}
+// students
+const SC=[0xff6b6b,0x4dabf7,0x69db7c,0xffd43b,0xda77f2,0xff922b,0x38d9a9,0xf783ac,0x74c0fc,0xa9e34b,0xffa8a8,0xb197fc],FL=[[-7.3,8.5],[7.3,8.5],[0,8.8],[-7.3,-1.5],[7.3,-1.5]],AI=[[0,-6.5],[0,-1.5],[0,3.5],[0,8],[7.3,-1.5],[-7.3,-1.5],[7.3,4],[-7.3,4]];
+for(let i=0;i<12;i++){const g=new THREE.Group(),sc=SC[i];
+cyl(.2,.24,.6,sc,0,1,0,g);box(.12,.6,.14,0x2b3050,-.09,.3,0,g);box(.12,.6,.14,0x2b3050,.09,.3,0,g);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),M(0xf2c9a0));hd.position.y=1.5;g.add(hd);
+const hr=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8,0,6.29,0,1.6),M(pick([0x222222,0x5a3a1a,0xc8a050])));hr.position.y=1.52;g.add(hr);
+box(.27,.06,.05,0,0,1.5,.14,g,new THREE.MeshLambertMaterial({color:0x66ccff,transparent:true,opacity:.7}));
+box(.34,.05,.34,[0x4dabf7,0xffd43b,0xff4040][i%3],0,1.62,0,g);const mkA=x=>{const a=new THREE.Group();a.position.set(x,1.28,0);box(.08,.45,.08,sc,0,-.2,0,a);g.add(a);return a},arms=[mkA(-.27),mkA(.27)];
+const hold=cyl(.04,.05,.14,pick([0xff5050,0x50a0ff,0x50e070,0xffd040]),0,-.45,.1,arms[1]);hold.visible=false;
+const b=benchProps[i%6],spot=[b.x+(i<6?-.8:.8),b.z-1.25];g.position.set(spot[0],0,spot[1]);S.add(g);
+students.push({g,arms,hold,mode:'work',t:3+i,path:[],after:'work',spd:1.4,bench:b,spot,yaw:0,fy:0,wy:0,ph:i,carry:false,idleT:2,type:['coward','gawker','snitch'][i%3],tc:0,fc:0,sc:0,dc:0,sl:1,b:bubble(g,2.2)})}
+students.forEach(s=>{const m=cyl(.45,.45,1.9,0x9fe8ff,0,.95,0,s.g,.45);m.visible=false;s.ice=m;s.iceCd=0});
+const cat=new THREE.Group(),CCOL=0xe08a3c;box(.2,.2,.5,CCOL,0,.3,0,cat);box(.18,.17,.17,CCOL,0,.4,.3,cat);box(.04,.08,.04,CCOL,.06,.51,.3,cat);box(.04,.08,.04,CCOL,-.06,.51,.3,cat);box(.04,.04,.38,CCOL,0,.4,-.4,cat);
+[[.07,.18],[-.07,.18],[.07,-.18],[-.07,-.18]].forEach(([x,z])=>box(.05,.2,.05,CCOL,x,.1,z,cat));cat.position.set(-6.5,0,8.5);S.add(cat);
+const cb=bubble(cat,.9),ct={path:[],t:2,spd:1.2};
+function catGo(x,z,spd){ct.path=astar(cat.position.x,cat.position.z,x,z);ct.path.push([x,z]);ct.spd=spd}
+function updCat(dt){if(now>cb.e)cb.sp.visible=false;
+if(ct.path.length){const n=ct.path[0],dx=n[0]-cat.position.x,dz=n[1]-cat.position.z,d=Math.hypot(dx,dz);if(d<.15)ct.path.shift();else{cat.position.x+=dx/d*ct.spd*dt;cat.position.z+=dz/d*ct.spd*dt;let da=Math.atan2(dx,dz)-cat.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));cat.rotation.y+=da*Math.min(1,dt*8)}}
+else{ct.t-=dt;if(ct.t<=0){const q=pick(AI);catGo(q[0]+(Math.random()-.5),q[1]+(Math.random()-.5),1.2);ct.t=3+Math.random()*4;if(Math.random()<.3)talk(cb,'喵～',1.5)}}
+push(cat.position,.2)}
+function back(s){if(s.bench.alive)goTo(s,s.spot[0],s.spot[1],'work');else{const q=pick(AI);s.idleT=2+Math.random()*3;goTo(s,q[0],q[1],'idle');if(Math.random()<.4)talk(s.b,pick(['我的實驗桌…','下課了嗎？','今天沒辦法做實驗了','老師都不管嗎…']),2.5)}}
+function goTo(s,x,z,after,spd=1.4){s.path=astar(s.g.position.x,s.g.position.z,x,z);s.path.push([x,z]);s.after=after;s.spd=spd;s.mode='go'}
+function flee(s,pos,dur){if(spk==='quiet')db+=8;let best=FL[0],bd=-1;FL.forEach(f=>{const d=Math.hypot(f[0]-pos.x,f[1]-pos.z);if(d>bd){bd=d;best=f}});s.idleT=dur;goTo(s,best[0],best[1],'idle',4.2)}
+function watch(s,pos,t){s.path=[];s.mode='watch';s.t=t;s.wy=Math.atan2(pos.x-s.g.position.x,pos.z-s.g.position.z)}
+function ev(kind,pos,mag){const cd=Math.hypot(cat.position.x-pos.x,cat.position.z-pos.z);if((kind==='blast'&&cd<mag*1.5+7)||(kind==='fire'&&cd<7)||(kind==='toxic'&&cd<8)){let f=FL[0],bd=-1;FL.forEach(q=>{const d=Math.hypot(q[0]-pos.x,q[1]-pos.z);if(d>bd){bd=d;f=q}});catGo(f[0],f[1],5.5);talk(cb,'喵嗚！！',2)}
+students.forEach(s=>{if(s.mode==='stun')return;const d=Math.hypot(s.g.position.x-pos.x,s.g.position.z-pos.z),cw=s.type==='coward'?1.5:1;
+const scare=(dur,lines)=>{if(s.type==='gawker'&&kind!=='blast'){gather(s,pos,['快看！','哇！發生什麼事？'])}else{flee(s,pos,dur);talk(s.b,pick(lines),2.5);if(now>s.fc){s.fc=now+5;stats.flee++;addChaos(10)}}};
+if(kind==='blast'&&d<(mag*1.5+5)*cw)scare(6,['爆炸啦！！','快跑！','救命啊！','我的天！']);
+else if(kind==='fire'&&d<8*cw)scare(4,['著火了！','好燙！快躲！']);
+else if(kind==='toxic'&&d<9*cw)scare(5,['咳咳！好臭！','有毒氣！','快摀鼻子！']);
+else if(kind==='tear'){flee(s,pos,8);talk(s.b,pick(['我的眼睛！！','嗚嗚好辣！']),3);if(now>s.fc){s.fc=now+5;stats.flee++;addChaos(10)}}
+else if(kind==='cool'&&d<10*cw){watch(s,pos,3);talk(s.b,pick(['哇好冷！','好酷的霧！']))}
+else if(kind==='fun'&&d<12){if(s.type==='coward'&&Math.random()<.4)talk(s.b,'這樣不太好吧…',2);else if(s.type==='gawker')gather(s,pos,['哇！好漂亮！','太酷了！']);else{watch(s,pos,4);talk(s.b,pick(['哇！好漂亮！','太酷了！','再來一次！']))}}})}
+function updS(s,dt){const g=s.g,p=g.position;if(now>s.b.e)s.b.sp.visible=false;
+if(s.mode==='stun'){if(s.t>6)s.t=6;s.t-=dt;if(s.t<=0){s.mode='idle';s.t=1;g.rotation.x=0;p.y=0;if(s.ice)s.ice.visible=false;s.slide=null;g.rotation.z=0;talk(s.b,'我沒事…',1.5)}return}
+s.t-=dt;let mv=false;
+if(s.mode==='go'){if(!s.path.length){s.mode=s.after;s.t=s.after==='idle'?s.idleT:s.after==='take'?1.8:6+Math.random()*5;if(s.mode==='watchAt'){s.mode='watch';s.t=5;s.wy=Math.atan2(s.wp.x-p.x,s.wp.z-p.z)}}
+else{const n=s.path[0],dx=n[0]-p.x,dz=n[1]-p.z,d=Math.hypot(dx,dz);if(d<.2)s.path.shift();else{p.x+=dx/d*s.spd*(s.sl||1)*spdMul*dt;p.z+=dz/d*s.spd*(s.sl||1)*spdMul*dt;s.fy=Math.atan2(dx,dz);mv=true}}}
+else if(s.mode==='work'){s.fy=0;if(s.bench.taint&&Math.random()<dt*(s.type==='snitch'?.35:.12))frameBlast(s);if(!s.bench.alive)back(s);else if(s.t<=0){const r=Math.random();
+if(!s.bench.alive){talk(s.b,'我的實驗桌被毀了…',2.5);const q=pick(AI);s.idleT=3;goTo(s,q[0],q[1],'idle')}
+else if(r<.3)goTo(s,pick([-6,-2,2,6])+(Math.random()-.5)*1.4,-8.5,'take');
+else if(r<.45&&!s.noWander){const q=pick(AI);s.idleT=2;goTo(s,q[0],q[1],'idle')}else{s.t=5+Math.random()*5;if(Math.random()<.4)talk(s.b,pick(['這要加幾滴？','小心點…','好像變色了','嗯…']),2)}}}
+else if(s.mode==='take'){if(s.t<=0){s.carry=true;back(s)}}
+else if(s.mode==='idle'){if(s.t<=0)back(s)}
+else if(s.mode==='watch'){s.fy=s.wy;if(s.t<=0)back(s)}
+let da=s.fy-s.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));s.yaw+=da*Math.min(1,dt*8);g.rotation.y=s.yaw;
+let ra=0,la=0;if(mv){ra=Math.sin(now*8)*.5;la=-ra;if(s.spd>3){ra=la=-2.6+Math.sin(now*14)*.3}}else if(s.mode==='work'){ra=-1.2+Math.sin(now*6+s.ph)*.4;la=-1}else if(s.mode==='take')ra=la=-2.3;else if(s.mode==='watch')ra=la=-.4+Math.sin(now*10)*.5;
+if(s.carry&&mv&&s.spd<3)ra=-1.3;s.arms[0].rotation.x=la;s.arms[1].rotation.x=ra;s.hold.rotation.x=-ra;s.hold.visible=s.carry;
+if(s.mode==='work'&&s.bench.alive&&Math.random()<dt*.6)P(new V(s.spot[0]+(Math.random()-.5)*.6,1.05,s.spot[1]+.9),pick([0x66ccff,0x88ff88,0xffcc66]),new V(0,.6,0),.06,1.2,0,1);
+push(p,.3)}
+function blast(pos,r,b){if(chainB&&TAL.chain)r*=1.5;if(chainB){blastLog=blastLog.filter(t=>now-t<5);if(blastLog.length>=2){r*=.5;b*=.5}blastLog.push(now)}if(finalOn)r=Math.min(16,r*2);if(mod==='boom')r=Math.min(16,r*2);if(TAL.boomup)r=Math.min(16,r*1.6);if(spk==='quiet')db+=b*14;if(spk==='lowg')lowgBlast(pos,r);sfx('boom',b);stats.blast++;cartKick(pos,r);if(Math.hypot(pos.x+7.5,pos.z-9.8)<r+2)shock();dmgNT+=Math.round(b*8000);igniteLeaks(pos,r+5);if(smokes.some(z=>Math.hypot(pos.x-z.x,pos.z-z.z)<z.r))stats.smokeBoom++;if(b>=4){fireAlarm();news(pick(['三年二班發生不明爆炸，校長表示將追究責任','實驗室牆壁「看起來比較通風了」','目擊者：「我只看到一道白光」']))}if(b>=6)slow=1.5;boomL.position.set(pos.x,2,pos.z);boomL.intensity=Math.min(14,b*2);glass.forEach(m=>{if(m.visible&&Math.hypot(pos.x+9.8,pos.z-m.position.z)<r*1.6+3){m.visible=false;m.dt=now;burst(new V(-9.6,2.8,m.position.z),[0xbfe8ff,0xffffff],40,3,2,.1,2,-9);say('🪟 窗戶被震碎了！');stats.win++;dmgNT+=12000;addChaos(40)}});shake=Math.min(1.4,b*.12);$('flash').style.opacity=Math.min(1,b*.1);
+burst(pos,[0xffffff,0xffb020,0xff3b30,0x444444],Math.min(160,18*b),r*1.6,r*1.1,.25,1.3,-7);
+const rm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.35}));rm.position.copy(pos);S.add(rm);rings.push({m:rm,r,t:0});
+props.forEach(o=>{if(o.alive&&!o.perm&&Math.hypot(o.x-pos.x,o.z-pos.z)<r+o.hw*.6)kill(o)});
+students.forEach(s=>{if(Math.hypot(s.g.position.x-pos.x,s.g.position.z-pos.z)<r+.5){s.mode='stun';s.t=5;s.path=[];s.g.rotation.x=-1.5;s.g.position.y=.3;talk(s.b,'好痛…',2.5);addChaos(30)}});
+ev('blast',pos,b);
+if(Math.hypot(tg.position.x-pos.x,tg.position.z-pos.z)<r+2){stun=Math.max(stun,6);path=[];stats.tStun++;addChaos(120);slow=1.5;say('💫 老師被炸暈了！')}
+if(Math.hypot(C.position.x-pos.x,C.position.z-pos.z)<r*.8){shake=1.6;if(TAL.vest)say('🤯 防爆實驗袍生效！你只是變成了爆炸頭');else if(hand.includes(BOOK)){hand.splice(hand.indexOf(BOOK),1);say('📘 厚重參考書擋掉了這一擊！')}else{pStun=1.5;say('你被炸飛了，暈了一下…')}}
+if(r>=5){for(let i=0;i<12;i++)burst(new V(pos.x,1+i*r*.35,pos.z),[0x555555,0x888888,0xff8800],6,1,.5,.9,3,.3,.3);burst(new V(pos.x,r*4,pos.z),[0x666666,0x999999,0xffa030],80,r*.9,1,1,3.2,.2,.4)}
+stain(pos.x,pos.z,0x222222,r*.5);lure(pos)}
+function pour(pos){if(!npcPour)pourN++;const h=hand.map(i=>C0[i]),n=h.length,k=1+.4*(n-1),ty={};let bp=0;
+h.forEach(c=>{ty[c[2]]=(ty[c[2]]||0)+c[3];if(c[2]==='boom')bp+=c[3]});
+let name=h.map(c=>c[0]).join('＋'),extra='';
+if(ty.fire&&ty.gas){bp+=ty.gas;extra='氣爆'}if(ty.fire&&ty.ice){bp+=4;extra='蒸氣爆炸'}if(ty.acid&&ty.fire){bp+=3;extra='酸焰爆燃'}if(ty.acid&&ty.boom){bp+=3;extra='酸蝕引爆'}
+if(ty.foam&&ty.boom)extra='泡沫火山';if(ty.fire&&ty.foam){bp+=3;extra='遇水爆燃'}
+if(ty.spark&&ty.conf){extra='煙火秀';for(let q=0;q<6;q++)setTimeout(()=>burst(new V(pos.x+(Math.random()-.5)*3,2+Math.random()*3,pos.z+(Math.random()-.5)*3),[0xff4060,0xffd040,0x40d0ff,0x60ff80,0xc080ff],50,4,1,.12,1.6,-3),q*350);ev('fun',pos,5)}
+if(n>=3&&Object.keys(ty).length>=3){bp+=2;extra='混沌反應'}
+const cnt={};h.forEach(c=>cnt[c[2]]=(cnt[c[2]]||0)+1);
+if((cnt.gas||0)>=2){extra='催淚瓦斯';stats.tear++;ev('tear',pos,5);genStun(7);em.push({age:0,t:6,fn:()=>burst(new V(pos.x,1,pos.z),[0xe8ffb0,0xcfe890],8,3,1,.4,3,.02,.8)});if(Math.hypot(tg.position.x-pos.x,tg.position.z-pos.z)<14&&stun<=0&&!masked){wait+=4;talk(tb,'咳咳咳！我的眼睛！',2.5)}}
+if((cnt.foam||0)>=2){extra='發泡劑洪水';em.push({age:0,t:7,fn:()=>burst(new V(pos.x,.3,pos.z),[0xffffff,0xd8f8ff,0xbff0ff],25,4,2.5,.5,3,-1,.8)});slips.push({x:pos.x,z:pos.z,r:4.5,t:now+22});ev('fun',pos,5);news('泡沫淹沒半間教室，專家：這不是洗碗精的錯')}
+if(ty.fog&&n>=2&&!ty.boom){extra='煙霧彈';smokes.push({x:pos.x,z:pos.z,r:4.5,t:now+14})}
+if(h.some(c=>['鈉金屬','鉀金屬','鋰金屬','銫金屬'].includes(c[0]))&&(alarm>0||wetT>0||(now<showerT&&Math.hypot(pos.x-8.5,pos.z-8.4)<2.6))){bp+=5;extra='遇水二次爆炸'}
+const nmS=new Set(h.map(c=>c[0])),has=(...a)=>a.every(x=>nmS.has(x)),oxi=['氯酸鉀','過錳酸鉀','硝酸銨','疊氮化鈉'].some(x=>nmS.has(x)),ign=h.some(c=>c[2]==='fire')||leaks.some(L=>Math.hypot(L.x-pos.x,L.z-pos.z)<6);
+if(ty.acid&&h.some(c=>METAL.has(c[0]))){bp+=5;extra='氫氣爆'}
+if(has('雙氧水','碘化鉀','洗碗精')){extra='大象牙膏噴泉';bp=0;em.push({age:0,t:5,fn:()=>{for(let q=0;q<5;q++)P(new V(pos.x+(Math.random()-.5)*.5,.4,pos.z+(Math.random()-.5)*.5),pick([0xff4060,0xffd040,0x40d0ff,0x60ff80,0xc080ff,0xffffff]),new V((Math.random()-.5)*1.2,9+Math.random()*4,(Math.random()-.5)*1.2),.45,1.6,-4,.5)}});slips.push({x:pos.x,z:pos.z,r:5,t:now+20});
+if(Math.hypot(tg.position.x-pos.x,tg.position.z-pos.z)<6&&stun<=0){stun=5;path=[];stats.tStun++;addChaos(300);talk(tb,'放開我！我被黏住了！',3);news('老師被巨型泡沫黏在牆上，無法動彈',true)}ev('fun',pos,5);stats.elephant++;shake=Math.max(shake,.8);hitPrincipal(pos,6,'elephant');hazDown(pos,6,6);addChaos(250);slow=1.2}
+if(has('鎂粉')&&oxi&&ign){extra='閃光震撼彈';bp=Math.min(bp,2);$('flash').style.opacity=1;blindT=5;blindUntil=now+10;sfx('boom',3);susp=0;messes=[];
+students.forEach(s=>{if(s.mode!=='stun'){s.tc=now+12;s.mode='idle';s.t=5;s.path=[];talk(s.b,pick(['我看不見！！','眼睛！我的眼睛！']),3)}});if(stun<=0){wait+=5;path=[];talk(tb,'什麼都看不見…',3)}stats.flash++;genStun(6);hazDown(pos,99,5);addChaos(300);news('強光籠罩教室，全班目擊者表示「完全看不到」',true)}
+if(has('膠水','硼砂','色素')){extra='史萊姆沼澤';bp=0;slimes.push({x:pos.x,z:pos.z,r:5.5,t:now+25});const sm2=stain(pos.x,pos.z,0x6fe04a,1);sm2.scale.setScalar(5.5);sm2.material.opacity=.7;
+em.push({age:0,t:25,fn:()=>{if(Math.random()<.5)P(new V(pos.x+(Math.random()-.5)*8,.1,pos.z+(Math.random()-.5)*8),0x8aff5a,new V(0,1.2,0),.18,.8,-1,.6)}});ev('fun',pos,5);stats.slime++;hitPrincipal(pos,5.5,'slime');addChaos(250);news('不明綠色黏液佔領教室，同學：「我的鞋被吃掉了」',true)}
+if(has('硫化氫','硫磺粉')){extra='臭味彈';stinks.push({x:pos.x,z:pos.z,r:5.5,t:now+16});em.push({age:0,t:16,fn:()=>burst(new V(pos.x+(Math.random()-.5)*8,.4,pos.z+(Math.random()-.5)*8),[0x7fe05a,0xa6f07a],3,.5,.8,.6,3,.02,.8)});students.forEach(s=>{if(s.mode!=='stun'&&Math.hypot(s.g.position.x-pos.x,s.g.position.z-pos.z)<10)vomit(s)});stats.stink++;addChaos(250);news('綠色臭氣瀰漫教室，同學集體嘔吐衝出去',true);if(ventNear(pos))vents.forEach(v=>stinks.push({x:v[0],z:v[1],r:5,t:now+16}))}
+if(has('笑氣')&&ventNear(pos))extra='笑氣擴散';if(ty.acid>=14)extra='超級強酸';if(n>=3)bp*=1.3;bp*=k;
+pos.y=Math.max(pos.y,.3);const kinds=new Set();
+h.forEach(c=>{const col=c[1],t=c[2],s=c[3]*k/4+.3,p=pos.clone();p.y+=.2;if(!lightsOn&&(spk==='neon'||GLOW.has(c[0])))stain(p.x,p.z,col,.9).material.opacity=.9;kinds.add({fire:'fire',acid:'toxic',gas:'toxic',ice:'cool',fog:'cool',foam:'fun',conf:'fun',spark:'fun'}[t]);
+if(t==='fire')em.push({age:0,t:3+s*1.5,fire:true,acc:npcPour===true,p,fn:dt=>{burst(p,[0xff3b00,0xff9f0a,0xffd60a],Math.ceil(3*s),.9,3,.2,.9,-1);props.forEach(o=>{if(o.alive&&Math.hypot(o.x-p.x,o.z-p.z)<1.5+s+o.hw*.5){o.burn+=dt*fireMul;if(o.burn>2.5)kill(o)}})}});
+if(t==='ice')burst(p,[0xbfefff,0xffffff,col],Math.round(30*s),2.5,1.2,.25,2,.2,.4);
+if(t==='ice'&&['液態氮','液態氧','液態氦'].includes(c[0])){const ir=2.8+s*.2;ices.push({x:p.x,z:p.z,r:ir,t:now+22});const im=stain(p.x,p.z,0xbff4ff,1);im.scale.setScalar(ir);im.material.opacity=.55;if(em.some(e=>e.fire&&e.t>.3&&Math.hypot(e.p.x-p.x,e.p.z-p.z)<4))freezeBurst(p)}
+if(t==='fog')burst(p,[0xffffff,0xdde8ee],Math.round(40*s),2.2,.5,.3,3.5,.1,.6);
+if(t==='foam')em.push({age:0,t:3,fn:()=>burst(p,[col,0xffffff],Math.ceil(5*s),.7+s*.2,2.2,.22,1.8,-1,.5)});
+if(t==='gas')burst(p,[col,0x8a9a30],Math.round(40*s),2+s*.3,.6,.35,4,.05,.6);
+if(t==='spark')burst(p,[0xffffff,col,0xffe066],Math.round(40*s),4+s*.3,5,.1,1.4,-7);
+if(t==='conf')burst(p,[col,0x30d158,0x30b0ff,0xffd60a,0xaf52de],Math.round(50*s),4,4,.12,2.4,-3);
+if(t==='acid'){const Rr=c[3]*.7*k,cir=stain(p.x,p.z,col,1);messes.push({p:p.clone(),t:now});
+em.push({age:0,t:9,fn:(dt,e)=>{const cur=Rr*Math.min(1,e.age/6)+.01;cir.scale.setScalar(cur);burst(new V(p.x+(Math.random()-.5)*cur,.2,p.z+(Math.random()-.5)*cur),[col,0xd8ff60],2,.5,1.5,.3,2.5,.05,.6);props.forEach(o=>{if(o.alive&&Math.hypot(o.x-p.x,o.z-p.z)<cur+o.hw*.5)kill(o)})}})}
+if(c[0]==='沒氣的可樂罐'){slips.push({x:p.x,z:p.z,r:3,t:now+20});burst(p,[0x6b3a1a,0xffffff],60,3,3,.25,1.6,-5,.5);const cm=stain(p.x,p.z,0x6b3a1a,1.6);cm.material.opacity=.5;floatT('+100 黏答答可樂！',p,'#ffd23f');addChaos(100)}
+if(c[0]==='笑氣'){if(ventNear(p))laughAll(10);else laughZone(p,3.5,6)}
+if(t==='boom')burst(p,[0xffffff,col],14,2,2,.2,1,-3);if(t==='bh'){holes.push({x:p.x,z:p.z,t0:now,t:now+5});stats.hole++;floatT('🕳 迷你黑洞！',p,'#b060ff');cast('🕳 迷你黑洞出現了！5 秒後爆炸')}});
+h.forEach(c=>{if(c[2]!=='item'&&c[2]!=='gold')usedC.add(c[0])});try{localStorage.setItem('lab_used',JSON.stringify([...usedC]))}catch(e){}if(h.some(c=>c[2]==='gold')){bp+=6;goldT=now+7}if(mod==='boom'&&(ty.fire||ty.spark))bp=Math.max(bp,3);if(ty.fire)stats.fire++;if(npcPour===true&&(ty.fire||bp>=2)){accidentT=now+30;redeem=ty.fire?0:1;if(caught>=2)setTimeout(()=>say('⚠ 同學出事了！趁現在長按 F 滅火、長按左鍵修好桌子，也許能將功贖罪',4000),1800)}if(ty.acid||ty.gas)stats.tox++;if(extra==='蒸氣爆炸'&&now-lastSeen>3)stats.steamHid++;messes.push({p:pos.clone(),t:now});kinds.delete(undefined);kinds.forEach(q=>ev(q,pos,5));
+if(!npcPour&&now>blindUntil&&(kinds.has('fire')||kinds.has('toxic')||bp>=2))students.forEach(s=>{if(s.mode!=='stun'&&Math.random()<(s.type==='snitch'?.8:.12)*snM&&Math.hypot(s.g.position.x-C.position.x,s.g.position.z-C.position.z)<13){talk(s.b,'老師！有人在搗蛋！',2.5);susp+=15;lure(C.position)}});
+if(ty.fire>=5)fireAlarm();if(ty.fire||ty.spark){lure(pos);igniteLeaks(pos,5)}sfx('glug');if(bp>=2)blast(pos,Math.min(13,bp*.8),bp);
+if(extra||bp>=2)comboHit(extra||'blast');if(!npcPour&&['大象牙膏噴泉','煙霧彈','發泡劑洪水','煙火秀','閃光震撼彈','史萊姆沼澤'].includes(extra))copycat(pos);if(extra){const nm=extra;if(!dis.has(nm)){dis.add(nm);allDis.add(nm);if(!unlockedMsg&&allDis.size>=UNLOCK){unlockedMsg=true;setTimeout(()=>say('🔓 解鎖：空中混合投擲（V）與 6 瓶手持上限！',4000),1800)}try{localStorage.setItem('lab_dis',JSON.stringify([...allDis]))}catch(e){}addChaos(150);floatT('+150 '+nm+'！',pos,'#ffd23f');extra+='（新發現！）';news('實驗室驚傳「'+nm+'」，專家：請勿在家模仿')}else{addChaos(20);floatT('+20 '+nm,pos)}}say('🧪 '+name+(extra?' → '+extra:'')+(bp>=8?'！！毀滅級反應':''),3000);hand=[]}
+const keys={};let yw=0,pt=0,drag=false;
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;if(e.code==='KeyE')act(true);if(e.code==='KeyF'){fT=now;fDown=true}});addEventListener('keyup',e=>{if(e.code==='KeyF'){fDown=false;if(now-fT<.25&&state==='play'){dropHand()}}});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===2){if(hand.length)aimT=true;return}mDown=true;if(locked)act();else drag=true});addEventListener('mouseup',e=>{drag=false;mDown=false;repP=0;if(e.button===2&&aimT){aimT=false;if(state==='play')rightClick()}});
+addEventListener('mousemove',e=>{if(state!=='play'||!(locked||drag))return;yw-=e.movementX*.0025;pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*.0025))});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===R.domElement});
+const rc=new THREE.Raycaster(),vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+function look(){rc.setFromCamera({x:0,y:0},C);rc.far=7;const h=rc.intersectObjects(bodies);aim=h.length?h[0].object.userData.i:-1;
+const u=rc.intersectObjects(usables);aimU=u.length&&u[0].distance<4?u[0].object.userData.kind:null;
+const tb3=rc.intersectObjects(targets.filter(vis));aimB=null;aimPt=null;if(tb3.length){const pt=tb3[0].point;aimPt=pt;aimB=benchProps.find(o=>o.alive&&Math.abs(pt.x-o.x)<o.hw+.2&&Math.abs(pt.z-o.z)<o.hd+.2)||null}
+let t='';if(aim>=0)t='[左鍵] 拿取：'+TAGN(C0[aim])+' '+C0[aim][0]+'（'+TYN[C0[aim][2]]+'・威力 '+C0[aim][3]+'）';
+else if(aimU==='door')t='[左鍵] 走出教室，回到首頁';else if(aimU==='light')t='[左鍵] 開／關燈';else if(aimU==='mic')t='[左鍵] 緊急廣播（隨機：音樂／假下課／校長抽查）';else if(aimU==='gold')t='[長按左鍵 2 秒] 取得禁忌實驗原液（老師看到會暴怒）';else if(aimU==='chair')t=hand.includes(FART)?'[E] 偷放遙控放屁墊':'老師的椅子（需要放屁墊）';else if(aimU==='cup')t=hand.length?'[E] 偷偷加料進老師的保溫杯':'老師的保溫杯（先拿藥品）';
+else if(aimB&&hand.length)t='[E] 偷偷下藥　[左鍵] 倒在這裡';else if(aimB&&aimPt&&aimPt.y<.8&&Math.hypot(aimB.x-C.position.x,aimB.z-C.position.z)<3.5)t='[E] 翻找課桌抽屜';else if(aimB&&Math.hypot(aimB.x-C.position.x,aimB.z-C.position.z)<6)t='[E] 擰開瓦斯';
+else if(hand.length)t='[左鍵] 倒出　[右鍵] 投擲'+(hand.length>=2&&allDis.size>=UNLOCK?'（空中混合）':'');
+else if(brokenNear())t='[長按左鍵] 修復';
+$('tip').textContent=t}
+function act(k){if(state!=='play')return;
+if(k){if(aimU==='chair'){chairFart();return}if(aimU==='cup'){cupDose();return}if(aimB&&!aimU){if(hand.length)tamper();else if(aimPt&&aimPt.y<.8&&Math.hypot(aimB.x-C.position.x,aimB.z-C.position.z)<3.5)drawer(aimB);else leakGas();return}interact();return}
+if(aim>=0){if(hand.length>=(allDis.size>=UNLOCK?6:4)){say('手上拿不下了，輕按 F 可丟掉');return}if(daily===3&&SOLID.has(C0[aim][0])){say('今日挑戰：只能使用液體藥品！');return}if(TAL.boomup&&Math.random()<.15){const keep=hand;hand=[aim];npcPour=true;pour(new V(C.position.x,.3,C.position.z));npcPour=false;hand=keep;say('🫳 手滑了！藥水掉在腳邊',2000);return}hand.push(aim);return}
+if(aimU==='gold'){say('長按左鍵 2 秒取得（很容易被老師發現！）',2000);return}if(aimU==='door'){leaveDoor();return}if(aimU==='light'){toggleLights();return}if(aimU==='mic'){podium();return}
+if(!hand.length){if(brokenNear())say('長按左鍵修復',1200);else say('先到櫃子拿藥品',1200);return}
+rc.setFromCamera({x:0,y:0},C);rc.far=14;const h=rc.intersectObjects(targets.filter(vis));
+pour(h.length?h[0].point.clone():C.position.clone().add(new V(-Math.sin(yw)*4,-1.6,-Math.cos(yw)*4)))}
+const MENU_HTML=$('ov').innerHTML;function wireMenu(){const bh=$('b_how');if(bh)bh.onclick=e=>{e.stopPropagation();showHow()};const bs=$('b_start'),bc=$('b_codex');if(bs)bs.onclick=e=>{e.stopPropagation();showModes()};if(bc)bc.onclick=e=>{e.stopPropagation();showCodex()};const sb=$('shopbtn');if(sb)sb.onclick=e=>{e.stopPropagation();showShop()};document.querySelectorAll('#menu button[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();startGame(b.dataset.m,+b.dataset.l||1,b.dataset.sp)})}function setDm(){const e=$('dm');if(e)e.textContent=DN[Math.floor(Date.now()/864e5)%4];const bg=$('badge');if(bg){let t='見習搗蛋鬼',b=0;try{t=localStorage.getItem('lab_title')||t;b=+localStorage.getItem('lab_bounty')||0}catch(e){}bg.textContent='稱號：'+t+'｜最高懸賞 NT$ '+b.toLocaleString()}const q=$('prog');if(q)q.textContent='混沌存款 '+bank+'　藥品收集 '+usedC.size+'/48　隱藏配方 '+allDis.size+'/'+NREC+(allDis.size>=UNLOCK?'　🔓 已解鎖空中混合投擲（V）':'　（達 '+UNLOCK+' 種解鎖空中混合投擲）')}wireMenu();setDm();
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
+let last=performance.now();
+function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last)/1000,.05);last=t;const rdt=dt;if(slow>0){slow-=dt;dt*=.35}
+if(state==='ready'){now+=dt;students.forEach(s=>updS(s,dt));if(now>demoT){demoT=now+3.5;demoFx()}demoChase(dt);updFloats(dt)}
+if(state==='play'){now+=dt;
+const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),sp=(pStun>0?0:4*(TAL.ghost?.9:1))*dt;
+{const slF=slimes.some(z=>Math.hypot(C.position.x-z.x,C.position.z-z.z)<z.r)?.5:1;if(slF<1&&(f||s)&&now>sqT){sqT=now+.35;sfx('squish')}const tx=(-Math.sin(yw)*f+Math.cos(yw)*s)*sp*slF,tz=(-Math.cos(yw)*f-Math.sin(yw)*s)*sp*slF;const zs=slips.some(z=>Math.hypot(C.position.x-z.x,C.position.z-z.z)<z.r)||ices.some(z=>Math.hypot(C.position.x-z.x,C.position.z-z.z)<z.r);if(slippery||zs){const bk=zs?1.4:1;vx+=(tx*bk-vx)*Math.min(1,dt*1.2);vz+=(tz*bk-vz)*Math.min(1,dt*1.2);C.position.x+=vx;C.position.z+=vz}else{C.position.x+=tx;C.position.z+=tz}}push(C.position,.3);look();
+const tp=tg.position;
+if(stun>0){stun-=dt;tg.rotation.x=-1.5;tp.y=.3;if(stun<=0){tg.rotation.x=0;tp.y=0;needNext=true}}
+else{if(tgtT>0)tgtT-=dt;if(wait>0)wait-=dt;
+else if(path.length){const n=path[0],dx=n[0]-tp.x,dz=n[1]-tp.z,d=Math.hypot(dx,dz),spd=(luring?3.2*(rage?1.3:1):tSpeed*(rage?1.6:1)*(masked?1.25:1))*tSl*(rocketT>0?2.6:1);
+if(d<.25){path.shift();if(!path.length){wait=luring?2.5:1.2+Math.random()*1.5;luring=false;needNext=true}}
+else{tp.x+=dx/d*spd*dt;tp.z+=dz/d*spd*dt;let da=Math.atan2(dx,dz)-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));yaw+=da*Math.min(1,dt*6)}}
+else if(needNext){wi=(wi+1)%wp.length;path=astar(tp.x,tp.z,wp[wi][0],wp[wi][1]);needNext=false;if(!path.length)needNext=true}
+push(tp,.35)}
+tg.rotation.y=yaw;if(now>tb.e)tb.sp.visible=false;
+const fx=Math.sin(yaw),fz=Math.cos(yaw),sees=(px,pz,m)=>{const a=px-tp.x,b=pz-tp.z,dd=Math.hypot(a,b);return stun<=0&&dd<m&&(a*fx+b*fz)/dd>(lightsOn?.5:.8)};
+if(messes.length>60)messes.splice(0,messes.length-60);const inSmoke=smokes.some(z=>Math.hypot(C.position.x-z.x,C.position.z-z.z)<z.r),seeP=(!inSmoke||masked)&&sees(C.position.x,C.position.z,(now<redT?tRange*.6:tRange+(rage?3:0))*(lightsOn?1:.45)*(TAL.ghost?.8:1));if(seeP)lastSeen=now;let sm=false;messes.forEach(m=>{if(now-m.t<25&&sees(m.p.x,m.p.z,(now<redT?tRange*.6:tRange+1)*(lightsOn?1:.45)*(TAL.ghost?.8:1))&&(masked||!smokes.some(z=>Math.hypot(m.p.x-z.x,m.p.z-z.z)<z.r))&&!stinks.some(z=>Math.hypot(m.p.x-z.x,m.p.z-z.z)<z.r)&&students.filter(q=>q.mode==='watch'&&Math.hypot(q.g.position.x-m.p.x,q.g.position.z-m.p.z)<4.5).length<2)sm=true});
+const sg2=suspMul*(alarm>0?.3:1)*(rage?1.4:1)*(now<inspectUntil?2:1)*(TAL.quiet?.7:1)*(TAL.greed?1.25:1);if(sm)susp+=9*dt*sg2;if(seeP&&sm)susp+=6*dt*sg2;if(!sm)susp=Math.max(0,susp-6*dt*(inSmoke&&!masked?3:1));
+if(seeP&&sm&&now>tbCool){talk(tb,'是誰幹的！！',2.5);tbCool=now+5}
+$('ts').textContent=stun>0?'💫 老師昏倒中':seeP&&sm?'👀 老師發現現場了！':seeP?'👀 老師看向你這邊':luring?'🚶 老師被聲音吸引過去了':'老師巡邏中';
+if(susp>=100&&TAL.clone&&cloneUsed<2){cloneDo()}else if(susp>=100&&TAL.smooth&&!smoothUsed){smoothUsed=true;susp=20;const ns=students.reduce((a,b)=>Math.hypot(a.g.position.x-C.position.x,a.g.position.z-C.position.z)<Math.hypot(b.g.position.x-C.position.x,b.g.position.z-C.position.z)?a:b);talk(ns.b,'咦？為什麼是我？！',3);ns.idleT=10;goTo(ns,0,8.8,'idle',2);talk(tb,'你！去門口罰站！',3);say('🗣 口才大師！你把鍋甩給了旁邊的同學',3500)}else if(susp>=100){susp=0;caught+=TAL.ninja?2:1;hand=[];C.position.set(0,1.6,8.5);yw=0;say(caught===1?'📢 第 1 次被抓：口頭警告，藥品全被沒收':caught===2?'📢 第 2 次被抓：老師戴上防毒面具，催淚瓦斯和煙霧彈對她無效了！':'📢 第 3 次被抓！',3500);if(caught===2){masked=true;tgMask.visible=true}}
+students.forEach(s=>updS(s,dt));updPj(dt);updCat(dt);updExtra(dt,rdt);if(alarm>0){alarm-=dt;abeep-=dt;if(abeep<=0){abeep=.55;sfx('alarm')}$('alm').style.opacity=.25+.2*Math.sin(now*10);for(let i=0;i<5;i++)P(new V((Math.random()-.5)*18,3.9,(Math.random()-.5)*18),0x7fb8ff,new V(0,-5,0),.04,.8,-6,0);em.forEach(e=>{if(e.fire&&e.t>.4)e.t=.4});if(alarm<=0){$('alm').style.opacity=0;wetT=15}}}
+for(let i=em.length-1;i>=0;i--){const e=em[i];e.age+=dt;e.t-=dt;e.fn(dt,e);if(e.t<=0)em.splice(i,1)}
+for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;r.m.scale.setScalar(r.r*Math.min(1,r.t/.5)+.01);r.m.material.opacity=.35*(1-r.t/.8);if(r.t>.8){S.remove(r.m);rings.splice(i,1)}}
+for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.life-=dt;if(p.life<=0){S.remove(p.m);ps.splice(i,1);continue}
+p.v.y+=p.gr*dt;p.m.position.addScaledVector(p.v,dt);if(p.m.position.y<.05){p.m.position.y=.05;p.v.multiplyScalar(.6)}
+const k=p.life/p.l0;p.m.scale.setScalar(p.s*(p.gw?1+(1-k)*p.gw*2:k*.5+.5)*(k<.3?k/.3:1))}
+shake=Math.max(0,shake-dt*.8);const sh=shake*.1;C.rotation.y=yw+(Math.random()-.5)*sh;C.rotation.x=pt+(Math.random()-.5)*sh;
+boomL.intensity=Math.max(0,boomL.intensity-dt*14);const fl=parseFloat($('flash').style.opacity||0);if(fl>0)$('flash').style.opacity=Math.max(0,fl-dt*2);
+$('st').textContent='混沌值 '+chaos+'　毀損 '+dmg+'　被抓 '+caught+'/3　圖鑑 '+dis.size+'/'+NREC+(spk==='quiet'?'　🔊 '+Math.round(db)+'/100':'')+(mode!=='sandbox'?'　'+(finalOn?'⏰':'⏱')+' '+(timeLeft>1e8?'第 '+wave+' 波':Math.max(0,Math.ceil(timeLeft))+'s')+(finalOn?' 黃金30秒×2':''):'')+(rage?'　😡暴怒':'');$('b2').style.width=Math.min(100,susp)+'%';$('hand').textContent=hand.length?hand.map(i=>TAGN(C0[i]).slice(0,2)+C0[i][0]).join('＋'):'（空）';
+if(state==='ready'){const a=t*.0002;C.position.set(Math.sin(a)*8.5,3.2,Math.cos(a)*8.5);C.lookAt(0,1.2,0)}C.fov+=((slow>0?52:70)-C.fov)*Math.min(1,rdt*6);C.updateProjectionMatrix();const D=new Date(),sec=D.getSeconds()+D.getMilliseconds()/1000,mn=D.getMinutes()+sec/60,hr=D.getHours()%12+mn/60;clk[0].rotation.z=-hr/12*6.2832;clk[1].rotation.z=-mn/60*6.2832;clk[2].rotation.z=-sec/60*6.2832;
+R.render(S,C)}
+requestAnimationFrame(loop);
+</script></body></html>
